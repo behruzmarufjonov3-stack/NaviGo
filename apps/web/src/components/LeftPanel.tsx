@@ -1427,8 +1427,8 @@ export const LeftPanel: React.FC = () => {
           </div>
 
           {/* 3. Hero Focused Card: Live Gas Station Queues & Crowdsourced Status */}
-          <div className="bg-white dark:bg-darkCard p-5 rounded-card shadow-soft border border-yolBorder dark:border-darkBorder flex-1 flex flex-col min-h-0">
-            <div className="flex items-start justify-between gap-2">
+          <div className="bg-white dark:bg-darkCard p-5 rounded-card shadow-soft border border-yolBorder dark:border-darkBorder flex flex-col shrink-0">
+            <div className="flex items-start justify-between gap-2 shrink-0">
               <div>
                 <h2 className="font-extrabold text-base text-textPrimary dark:text-darkText leading-tight">
                   Yaqiningizdagi Zapravkalar
@@ -1443,7 +1443,7 @@ export const LeftPanel: React.FC = () => {
             </div>
 
             {/* Quick Fuel & Queue Sort Tabs */}
-            <div className="flex items-center gap-1.5 mt-3 overflow-x-auto pb-1 no-scrollbar">
+            <div className="flex items-center gap-1.5 mt-3 overflow-x-auto pb-1 no-scrollbar shrink-0">
               <button
                 type="button"
                 onClick={() => {
@@ -1522,7 +1522,7 @@ export const LeftPanel: React.FC = () => {
               </button>
             </div>
 
-            <div className="flex flex-col gap-3 mt-3 overflow-y-auto flex-1 pr-1">
+            <div className="flex flex-col gap-3 mt-3 overflow-y-auto max-h-[380px] pr-1">
               {sortedGasStations.length === 0 ? (
                 <div className="text-center py-8 text-xs text-textSecondary">
                   Tanlangan yoqilg'i turi bo'yicha yaqin shoxobchalar topilmadi.
