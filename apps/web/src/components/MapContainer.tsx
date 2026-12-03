@@ -123,6 +123,7 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
   const [selectedUserReport, setSelectedUserReport] = useState<Report | null>(null);
   const [isUpdatingGasStation, setIsUpdatingGasStation] = useState(false);
   const [isMapMaximized, setIsMapMaximized] = useState(false);
+  const [isLayersMenuOpen, setIsLayersMenuOpen] = useState(false);
   const [showTrafficLayer, setShowTrafficLayer] = useState(true);
   const [showWeatherLayer, setShowWeatherLayer] = useState(true);
   const [gasFeedbackToast, setGasFeedbackToast] = useState<string | null>(null);
@@ -1140,24 +1141,19 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
       {/* 1. Main Map Canvas */}
       <div ref={mapContainerRef} className="w-full h-full" />
 
-      {/* 1B. Live Crowdsourced Gas Stations Summary Pill (Top-Left) */}
-      {variant !== 'bare' && !isNavigating && (
+      {/* 1B. Live Crowdsourced Gas Stations Summary Pill (Shown only in Fullscreen mode to avoid duplicating LeftPanel/BottomSheet) */}
+      {variant !== 'bare' && !isNavigating && isMapMaximized && (
         <button
           type="button"
           onClick={() => setIsLegendOpen(true)}
-          className="absolute top-14 left-2.5 md:top-4 md:left-4 z-10 flex items-center gap-2 md:gap-2.5 bg-white/95 dark:bg-darkCard/95 backdrop-blur-md px-2.5 py-1.5 md:px-3.5 md:py-2 rounded-full shadow-float border border-yolBorder dark:border-darkBorder hover:border-accentOrange transition-all text-left"
+          className="absolute top-14 left-2.5 md:top-4 md:left-4 z-10 flex items-center gap-2 bg-white/95 dark:bg-darkCard/95 backdrop-blur-md px-3 py-1.5 rounded-full shadow-float border border-yolBorder dark:border-darkBorder hover:border-accentOrange transition-all text-left"
         >
-          <div className="w-6 h-6 md:w-7 md:h-7 rounded-full bg-accentOrange text-white font-black text-[11px] md:text-xs flex items-center justify-center shadow-sm shrink-0">
+          <div className="w-6 h-6 rounded-full bg-accentOrange text-white font-black text-[11px] flex items-center justify-center shadow-sm shrink-0">
             {gasStations.filter(s => s.isOpen).length}
           </div>
-          <div className="leading-tight pr-1">
-            <div className="text-[11px] md:text-xs font-extrabold text-textPrimary dark:text-darkText flex items-center gap-1 md:gap-1.5 whitespace-nowrap">
-              <span>{gasStations.filter(s => s.isOpen).length} ta ochiq zapravka</span>
-            </div>
-            <div className="hidden sm:block text-[10px] font-bold text-textSecondary dark:text-darkTextSec">
-              Haydovchilar tasdig'i bilan (Jonli)
-            </div>
-          </div>
+          <span className="text-xs font-extrabold text-textPrimary dark:text-darkText whitespace-nowrap pr-1">
+            {gasStations.filter(s => s.isOpen).length} ta ochiq zapravka
+          </span>
         </button>
       )}
 
@@ -1169,9 +1165,9 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
         </div>
       )}
 
-      {/* 2. Top-Right Fuel Type Filter Pill Switcher (Barchasi | Metan | Propan | Benzin) */}
+      {/* 2. Top Fuel Type Filter Pill Switcher (Mobile always; Desktop only in Fullscreen so it doesn't duplicate LeftPanel) */}
       {variant !== 'bare' && (
-        <div className="absolute top-2.5 left-2.5 right-2.5 md:left-auto md:top-4 md:right-4 z-10 flex items-center justify-between md:justify-start bg-white dark:bg-darkCard p-1 md:p-1.5 rounded-full shadow-soft border border-yolBorder dark:border-darkBorder gap-0.5">
+        <div className={`absolute top-2.5 left-2.5 right-2.5 md:left-auto md:top-4 md:right-4 z-10 ${isMapMaximized ? 'flex' : 'flex md:hidden'} items-center justify-between md:justify-start bg-white dark:bg-darkCard p-1 md:p-1.5 rounded-full shadow-soft border border-yolBorder dark:border-darkBorder gap-0.5`}>
           {([
             { id: 'all', label: 'Barchasi' },
             { id: 'metan', label: 'Metan' },
@@ -1191,7 +1187,7 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
               }`}
             >
               {tab.id !== 'all' && (
-                <Fuel className={`w-3 h-3 md:w-3.5 md:h-3.5 shrink-0 ${gasFilter === tab.id ? 'text-accentOrange' : 'text-accentOrange'}`} />
+                <Fuel className="w-3 h-3 md:w-3.5 md:h-3.5 shrink-0 text-accentOrange" />
               )}
               <span>{tab.label}</span>
             </button>
@@ -1199,13 +1195,14 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
         </div>
       )}
 
-      {/* 2B. Right-Side Clean Map Controls (Maximize, Traffic, Weather, 2D/3D, Zoom +/-, Compass, Recenter) */}
+      {/* 2B. Minimal Right-Side Map Controls (Fullscreen, Grouped Layers Menu, Compact Zoom Pill) */}
       {variant !== 'bare' && (
-        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 md:right-4 z-10 flex flex-col gap-1.5 md:gap-2">
+        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 md:right-4 z-20 flex flex-col items-end gap-2">
+          {/* Fullscreen Toggle */}
           <button
             onClick={toggleMaximizeMap}
             title={isMapMaximized ? "Xaritani kichraytirish" : "Xaritani to'liq ekran qilish"}
-            className={`w-9 h-9 md:w-11 md:h-11 rounded-xl md:rounded-2xl shadow-float border transition-all flex items-center justify-center ${
+            className={`w-9 h-9 md:w-10 md:h-10 rounded-xl md:rounded-2xl shadow-float border transition-all flex items-center justify-center ${
               isMapMaximized
                 ? 'bg-blackPill text-accentOrange border-blackPill'
                 : 'bg-white dark:bg-darkCard text-textPrimary dark:text-darkText border-yolBorder dark:border-darkBorder hover:border-accentOrange'
@@ -1214,108 +1211,139 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
             {isMapMaximized ? <Minimize2 className="w-4 h-4 md:w-5 md:h-5" /> : <Maximize2 className="w-4 h-4 md:w-5 md:h-5" />}
           </button>
 
-          <button
-            onClick={() => setShowTrafficLayer(v => !v)}
-            title={showTrafficLayer ? "Tirbandliklarni yashirish" : "Tirbandliklarni ko'rsatish"}
-            className={`w-9 h-9 md:w-11 md:h-11 rounded-xl md:rounded-2xl shadow-float border transition-all flex items-center justify-center ${
-              showTrafficLayer
-                ? 'bg-blackPill text-accentOrange border-blackPill'
-                : 'bg-white dark:bg-darkCard text-textSecondary dark:text-darkTextSec border-yolBorder dark:border-darkBorder hover:border-accentOrange'
-            }`}
-          >
-            <Car className="w-4 h-4 md:w-5 md:h-5" />
-          </button>
-
-          <button
-            onClick={() => setShowWeatherLayer(v => !v)}
-            title={showWeatherLayer ? "Ob-havoni yashirish" : "Ob-havoni ko'rsatish"}
-            className={`w-9 h-9 md:w-11 md:h-11 rounded-xl md:rounded-2xl shadow-float border transition-all flex items-center justify-center ${
-              showWeatherLayer
-                ? 'bg-blackPill text-accentOrange border-blackPill'
-                : 'bg-white dark:bg-darkCard text-textSecondary dark:text-darkTextSec border-yolBorder dark:border-darkBorder hover:border-accentOrange'
-            }`}
-          >
-            <CloudSun className="w-4 h-4 md:w-5 md:h-5" />
-          </button>
-
-          <button
-            onClick={toggle3DView}
-            title="2D / 3D Perspektiva"
-            className={`w-9 h-9 md:w-11 md:h-11 rounded-xl md:rounded-2xl shadow-float border text-[11px] md:text-xs font-black transition-all flex items-center justify-center ${
-              is3DView
-                ? 'bg-blackPill text-white border-blackPill'
-                : 'bg-white dark:bg-darkCard text-textPrimary dark:text-darkText border-yolBorder dark:border-darkBorder hover:border-accentOrange'
-            }`}
-          >
-            {is3DView ? '3D' : '2D'}
-          </button>
-
-          <button
-            onClick={handleZoomIn}
-            title="Yaqinlashtirish (+)"
-            className="hidden md:flex w-11 h-11 rounded-2xl bg-white dark:bg-darkCard shadow-float border border-yolBorder dark:border-darkBorder text-textPrimary dark:text-darkText hover:text-accentOrange items-center justify-center transition-all"
-          >
-            <ZoomIn className="w-5 h-5" />
-          </button>
-
-          <button
-            onClick={handleZoomOut}
-            title="Uzoqlashtirish (-)"
-            className="hidden md:flex w-11 h-11 rounded-2xl bg-white dark:bg-darkCard shadow-float border border-yolBorder dark:border-darkBorder text-textPrimary dark:text-darkText hover:text-accentOrange items-center justify-center transition-all"
-          >
-            <ZoomOut className="w-5 h-5" />
-          </button>
-
-          <button
-            onClick={handleResetCompass}
-            title="Shimolga tekislash (Kompas)"
-            className="w-9 h-9 md:w-11 md:h-11 rounded-xl md:rounded-2xl bg-white dark:bg-darkCard shadow-float border border-yolBorder dark:border-darkBorder text-textPrimary dark:text-darkText hover:text-accentOrange flex items-center justify-center transition-all"
-          >
-            <Compass className="w-4 h-4 md:w-5 md:h-5 text-accentOrange" />
-          </button>
-
-          {/* 1-Tap Road Hazard / Problem Quick Report Trigger */}
+          {/* Unified Layers Popover (Tirbandlik, Ob-havo, 2D/3D, Kompas) */}
           <div className="relative">
             <button
-              onClick={() => setIsQuickHazardOpen(!isQuickHazardOpen)}
-              title={locale === 'ru' ? 'Быстрое сообщение о проблеме' : locale === 'en' ? 'Quick Road Report' : "Yo'ldagi muammo haqida tezkor xabar"}
-              className="w-9 h-9 md:w-11 md:h-11 rounded-xl md:rounded-2xl bg-accentOrange hover:bg-orange-600 text-white shadow-float border-2 border-white flex items-center justify-center transition-all active:scale-95"
+              onClick={() => {
+                setIsLayersMenuOpen(v => !v);
+                setIsQuickHazardOpen(false);
+              }}
+              title="Xarita qatlamlari (Tirbandlik, Ob-havo, 3D)"
+              className={`w-9 h-9 md:w-10 md:h-10 rounded-xl md:rounded-2xl shadow-float border transition-all flex items-center justify-center ${
+                isLayersMenuOpen
+                  ? 'bg-blackPill text-accentOrange border-blackPill'
+                  : 'bg-white dark:bg-darkCard text-textPrimary dark:text-darkText border-yolBorder dark:border-darkBorder hover:border-accentOrange'
+              }`}
             >
-              <AlertTriangle className="w-4 h-4 md:w-5 md:h-5" />
+              <Layers className="w-4 h-4 md:w-5 md:h-5" />
+            </button>
+
+            {isLayersMenuOpen && (
+              <div className="absolute right-11 md:right-12 top-0 bg-white dark:bg-darkCard p-2.5 rounded-2xl shadow-2xl border border-yolBorder dark:border-darkBorder w-48 space-y-1.5 animate-fade-in z-30">
+                <div className="text-[10px] font-black uppercase tracking-wider text-textSecondary dark:text-darkTextSec px-1">
+                  Xarita qatlamlari
+                </div>
+
+                <button
+                  onClick={() => setShowTrafficLayer(v => !v)}
+                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-innerSoftArea dark:hover:bg-gray-800 text-xs font-bold text-textPrimary dark:text-darkText transition-colors"
+                >
+                  <span className="flex items-center gap-2">
+                    <Car className="w-3.5 h-3.5 text-accentOrange" />
+                    <span>Tirbandliklar</span>
+                  </span>
+                  <span className={`w-2.5 h-2.5 rounded-full ${showTrafficLayer ? 'bg-accentOrange' : 'bg-gray-300 dark:bg-gray-600'}`} />
+                </button>
+
+                <button
+                  onClick={() => setShowWeatherLayer(v => !v)}
+                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-innerSoftArea dark:hover:bg-gray-800 text-xs font-bold text-textPrimary dark:text-darkText transition-colors"
+                >
+                  <span className="flex items-center gap-2">
+                    <CloudSun className="w-3.5 h-3.5 text-accentOrange" />
+                    <span>Ob-havo & AQI</span>
+                  </span>
+                  <span className={`w-2.5 h-2.5 rounded-full ${showWeatherLayer ? 'bg-accentOrange' : 'bg-gray-300 dark:bg-gray-600'}`} />
+                </button>
+
+                <button
+                  onClick={toggle3DView}
+                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-innerSoftArea dark:hover:bg-gray-800 text-xs font-bold text-textPrimary dark:text-darkText transition-colors"
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="w-3.5 text-center font-black text-[10px] text-accentOrange">{is3DView ? '3D' : '2D'}</span>
+                    <span>3D Perspektiva</span>
+                  </span>
+                  <span className={`w-2.5 h-2.5 rounded-full ${is3DView ? 'bg-accentOrange' : 'bg-gray-300 dark:bg-gray-600'}`} />
+                </button>
+
+                <button
+                  onClick={() => {
+                    handleResetCompass();
+                    setIsLayersMenuOpen(false);
+                  }}
+                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl hover:bg-innerSoftArea dark:hover:bg-gray-800 text-xs font-bold text-textPrimary dark:text-darkText transition-colors border-t border-yolBorder dark:border-darkBorder pt-2 mt-1"
+                >
+                  <Compass className="w-3.5 h-3.5 text-accentOrange" />
+                  <span>Shimolga tekislash</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Sleek Combined Zoom +/- Capsule (Desktop) */}
+          <div className="hidden md:flex flex-col bg-white dark:bg-darkCard rounded-2xl shadow-float border border-yolBorder dark:border-darkBorder overflow-hidden">
+            <button
+              onClick={handleZoomIn}
+              title="Yaqinlashtirish (+)"
+              className="w-10 h-9 flex items-center justify-center text-textPrimary dark:text-darkText hover:text-accentOrange hover:bg-innerSoftArea dark:hover:bg-gray-800 transition-colors border-b border-yolBorder dark:border-darkBorder"
+            >
+              <ZoomIn className="w-4 h-4" />
+            </button>
+            <button
+              onClick={handleZoomOut}
+              title="Uzoqlashtirish (-)"
+              className="w-10 h-9 flex items-center justify-center text-textPrimary dark:text-darkText hover:text-accentOrange hover:bg-innerSoftArea dark:hover:bg-gray-800 transition-colors"
+            >
+              <ZoomOut className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Mobile-only 1-Tap Road Problem Quick Report Trigger */}
+          <div className="relative md:hidden">
+            <button
+              onClick={() => {
+                setIsQuickHazardOpen(v => !v);
+                setIsLayersMenuOpen(false);
+              }}
+              title="Yo'ldagi muammo haqida tezkor xabar"
+              className="w-9 h-9 rounded-xl bg-accentOrange hover:bg-orange-600 text-white shadow-float border-2 border-white flex items-center justify-center transition-all active:scale-95"
+            >
+              <AlertTriangle className="w-4 h-4" />
             </button>
 
             {isQuickHazardOpen && (
-              <div className="absolute right-12 md:right-14 bottom-0 bg-white dark:bg-darkCard p-2.5 rounded-2xl shadow-2xl border border-yolBorder dark:border-darkBorder w-48 space-y-1.5 animate-fade-in z-30">
+              <div className="absolute right-11 bottom-0 bg-white dark:bg-darkCard p-2.5 rounded-2xl shadow-2xl border border-yolBorder dark:border-darkBorder w-48 space-y-1.5 animate-fade-in z-30">
                 <div className="text-[10px] font-black uppercase tracking-wider text-textSecondary dark:text-darkTextSec px-1">
-                  {locale === 'ru' ? 'Сообщить о проблеме' : locale === 'en' ? 'Quick Report' : "Yo'l muammosini qo'shish"}
+                  Yo'l muammosini qo'shish
                 </div>
                 <button
                   onClick={() => handleQuickHazardReport('traffic', 'Tirbandlik')}
                   className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-orangeTint text-xs font-bold text-textPrimary dark:text-darkText transition-colors"
                 >
                   <Car className="w-4 h-4 text-accentOrange shrink-0" />
-                  <span>{locale === 'ru' ? 'Пробка' : locale === 'en' ? 'Traffic' : 'Tirbandlik'}</span>
+                  <span>Tirbandlik</span>
                 </button>
                 <button
                   onClick={() => handleQuickHazardReport('accident', 'YTH / Avariya')}
                   className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-orangeTint text-xs font-bold text-textPrimary dark:text-darkText transition-colors"
                 >
                   <AlertTriangle className="w-4 h-4 text-accentOrange shrink-0" />
-                  <span>{locale === 'ru' ? 'ДТП' : locale === 'en' ? 'Accident' : 'YTH / Avariya'}</span>
+                  <span>YTH / Avariya</span>
                 </button>
                 <button
                   onClick={() => handleQuickHazardReport('roadwork', "Yo'l ta'miri")}
                   className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-orangeTint text-xs font-bold text-textPrimary dark:text-darkText transition-colors"
                 >
                   <Cone className="w-4 h-4 text-accentOrange shrink-0" />
-                  <span>{locale === 'ru' ? 'Ремонт дороги' : locale === 'en' ? 'Roadwork' : "Yo'l ta'miri"}</span>
+                  <span>Yo'l ta'miri</span>
                 </button>
                 <button
                   onClick={() => handleQuickHazardReport('hazard', 'Radar / Kamera')}
                   className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-orangeTint text-xs font-bold text-textPrimary dark:text-darkText transition-colors"
                 >
                   <Camera className="w-4 h-4 text-accentOrange shrink-0" />
-                  <span>{locale === 'ru' ? 'Камера' : locale === 'en' ? 'Speed Camera' : 'Radar / Kamera'}</span>
+                  <span>Radar / Kamera</span>
                 </button>
                 <button
                   onClick={() => {
@@ -1331,7 +1359,7 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
             )}
           </div>
 
-          {/* Mobile-only Recenter Button inside right stack so it is never hidden behind bottom sheet */}
+          {/* Mobile-only Recenter Button inside right stack */}
           <button
             onClick={handleRecenter}
             aria-label={t('map.myLocation')}
@@ -1562,39 +1590,78 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
         </div>
       )}
 
-      {/* 5. Bottom-Left Controls: Data Source Transparency Button (Desktop) */}
-      {variant !== 'bare' && (
-        <div className="hidden md:flex absolute bottom-6 left-6 z-10 items-center gap-2">
-          <button
-            onClick={() => setIsLegendOpen(true)}
-            className="flex items-center gap-2 bg-white dark:bg-darkCard px-4 py-2.5 rounded-full shadow-soft border border-yolBorder dark:border-darkBorder text-textPrimary dark:text-darkText hover:border-accentOrange text-xs font-bold transition-all"
-          >
-            <ShieldCheck className="w-4 h-4 text-accentOrange" />
-            <span>Ma'lumotlar qayerdan olinadi?</span>
-          </button>
-        </div>
-      )}
-
-      {/* 6. Bottom-Right Controls: Recenter & Report Road Problem FAB (Desktop) */}
-      <div className="hidden md:flex absolute bottom-6 right-6 z-10 items-center gap-3">
+      {/* 6. Bottom-Right Controls: Recenter & Unified "+ Xabar" Road Problem Button (Desktop) */}
+      <div className="hidden md:flex absolute bottom-5 right-5 z-20 items-center gap-2.5">
         <button
           onClick={handleRecenter}
           aria-label={t('map.myLocation')}
           title={t('map.myLocation')}
-          className="w-12 h-12 rounded-full bg-white dark:bg-darkCard shadow-float border border-yolBorder dark:border-darkBorder text-textPrimary dark:text-darkText hover:border-accentOrange transition-all flex items-center justify-center active:scale-95"
+          className="w-11 h-11 rounded-full bg-white dark:bg-darkCard shadow-float border border-yolBorder dark:border-darkBorder text-textPrimary dark:text-darkText hover:border-accentOrange transition-all flex items-center justify-center active:scale-95"
         >
           <Navigation className="w-5 h-5 text-accentOrange" />
         </button>
 
         {variant !== 'bare' && (
-          <button
-            onClick={() => setIsReportingOpen(true)}
-            aria-label={t('map.reportProblem')}
-            title={t('map.reportProblem')}
-            className="w-12 h-12 rounded-full bg-blackPill hover:bg-black text-white shadow-float border border-white/20 flex items-center justify-center transition-all hover:scale-105 active:scale-95 group"
-          >
-            <Plus className="w-6 h-6 text-accentOrange group-hover:scale-110 transition-transform stroke-[2.5]" />
-          </button>
+          <div className="relative">
+            <button
+              onClick={() => {
+                setIsQuickHazardOpen(v => !v);
+                setIsLayersMenuOpen(false);
+              }}
+              aria-label={t('map.reportProblem')}
+              title={t('map.reportProblem')}
+              className="h-11 px-4 rounded-full bg-blackPill hover:bg-black text-white shadow-float border border-white/15 flex items-center gap-2 transition-all hover:scale-105 active:scale-95 font-extrabold text-xs"
+            >
+              <Plus className="w-4 h-4 text-accentOrange stroke-[3]" />
+              <span>Xabar</span>
+            </button>
+
+            {isQuickHazardOpen && (
+              <div className="absolute right-0 bottom-14 bg-white dark:bg-darkCard p-2.5 rounded-2xl shadow-2xl border border-yolBorder dark:border-darkBorder w-52 space-y-1.5 animate-fade-in z-30">
+                <div className="text-[10px] font-black uppercase tracking-wider text-textSecondary dark:text-darkTextSec px-1">
+                  Yo'l muammosini qo'shish
+                </div>
+                <button
+                  onClick={() => handleQuickHazardReport('traffic', 'Tirbandlik')}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-orangeTint text-xs font-bold text-textPrimary dark:text-darkText transition-colors"
+                >
+                  <Car className="w-4 h-4 text-accentOrange shrink-0" />
+                  <span>Tirbandlik</span>
+                </button>
+                <button
+                  onClick={() => handleQuickHazardReport('accident', 'YTH / Avariya')}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-orangeTint text-xs font-bold text-textPrimary dark:text-darkText transition-colors"
+                >
+                  <AlertTriangle className="w-4 h-4 text-accentOrange shrink-0" />
+                  <span>YTH / Avariya</span>
+                </button>
+                <button
+                  onClick={() => handleQuickHazardReport('roadwork', "Yo'l ta'miri")}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-orangeTint text-xs font-bold text-textPrimary dark:text-darkText transition-colors"
+                >
+                  <Cone className="w-4 h-4 text-accentOrange shrink-0" />
+                  <span>Yo'l ta'miri</span>
+                </button>
+                <button
+                  onClick={() => handleQuickHazardReport('hazard', 'Radar / Kamera')}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-orangeTint text-xs font-bold text-textPrimary dark:text-darkText transition-colors"
+                >
+                  <Camera className="w-4 h-4 text-accentOrange shrink-0" />
+                  <span>Radar / Kamera</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setIsQuickHazardOpen(false);
+                    setIsReportingOpen(true);
+                  }}
+                  className="w-full flex items-center justify-center gap-1.5 px-2.5 py-2 mt-1 rounded-xl bg-accentOrange hover:bg-orange-600 text-white text-xs font-extrabold transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Batafsil xabar yuborish</span>
+                </button>
+              </div>
+            )}
+          </div>
         )}
       </div>
 

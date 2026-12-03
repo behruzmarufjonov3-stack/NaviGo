@@ -1,7 +1,6 @@
 import React from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Header } from './components/Header';
-import { LeftDock } from './components/LeftDock';
 import { LeftPanel } from './components/LeftPanel';
 import { MapContainer } from './components/MapContainer';
 import { MobileBottomSheet } from './components/MobileBottomSheet';
@@ -47,9 +46,6 @@ export const MainLayout: React.FC = () => {
 
         {/* Workspace Body Area */}
         <div className="flex-1 flex overflow-hidden p-0 pb-[72px] md:p-2.5 gap-2.5 relative">
-          {/* Desktop Left Rail Dock */}
-          <LeftDock />
-
           {/* Desktop Left Card Panel */}
           <LeftPanel />
 

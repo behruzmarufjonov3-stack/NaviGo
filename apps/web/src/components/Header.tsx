@@ -10,7 +10,9 @@ import {
   HelpCircle, 
   Settings, 
   Fuel,
-  ShieldCheck 
+  ShieldCheck,
+  Sun,
+  Moon
 } from 'lucide-react';
 import { SupportedLocale } from '@yol/shared';
 import { NaviGoLogo } from './NaviGoLogo';
@@ -19,6 +21,8 @@ export const Header: React.FC = () => {
   const { 
     locale, 
     setLocale, 
+    theme,
+    setTheme,
     t, 
     activeTab, 
     setActiveTab, 
@@ -132,32 +136,6 @@ export const Header: React.FC = () => {
           <span>Manba</span>
         </button>
 
-        <button
-          data-nav-id="help"
-          onClick={() => setActiveTab('help')}
-          className={`relative z-10 flex items-center gap-1.5 px-3 py-1.5 xl:px-4 xl:py-2 rounded-full font-semibold text-xs xl:text-sm whitespace-nowrap shrink-0 transition-colors duration-200 active:scale-95 ${
-            activeTab === 'help'
-              ? 'text-white'
-              : 'text-textSecondary dark:text-darkTextSec hover:text-textPrimary dark:hover:text-white'
-          }`}
-        >
-          <HelpCircle className="w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0" />
-          <span>{t('nav.help')}</span>
-        </button>
-
-        <button
-          data-nav-id="settings"
-          onClick={() => setActiveTab('settings')}
-          className={`relative z-10 flex items-center gap-1.5 px-3 py-1.5 xl:px-4 xl:py-2 rounded-full font-semibold text-xs xl:text-sm whitespace-nowrap shrink-0 transition-colors duration-200 active:scale-95 ${
-            activeTab === 'settings'
-              ? 'text-white'
-              : 'text-textSecondary dark:text-darkTextSec hover:text-textPrimary dark:hover:text-white'
-          }`}
-        >
-          <Settings className="w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0" />
-          <span>{t('nav.settings')}</span>
-        </button>
-
         {/* Staff-only Tabs */}
         {user && (user.role === 'EDITOR' || user.role === 'ADMIN') && (
           <button
@@ -235,6 +213,45 @@ export const Header: React.FC = () => {
             </button>
           ))}
         </div>
+
+        {/* Compact Desktop Theme, Help & Settings Icon Controls */}
+        <button
+          type="button"
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          title={theme === 'dark' ? 'Kunduzgi rejim' : 'Tungi rejim'}
+          aria-label={theme === 'dark' ? 'Kunduzgi rejim' : 'Tungi rejim'}
+          className="hidden md:flex w-9 h-9 md:w-10 md:h-10 rounded-full bg-white dark:bg-darkCard items-center justify-center shadow-soft border border-yolBorder dark:border-darkBorder spring-btn text-textPrimary dark:text-darkText hover:border-accentOrange shrink-0"
+        >
+          {theme === 'dark' ? <Sun className="w-4 h-4 text-accentOrange" /> : <Moon className="w-4 h-4 text-textPrimary" />}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('help')}
+          title={t('nav.help')}
+          aria-label={t('nav.help')}
+          className={`hidden lg:flex w-9 h-9 md:w-10 md:h-10 rounded-full items-center justify-center shadow-soft border spring-btn shrink-0 transition-colors ${
+            activeTab === 'help'
+              ? 'bg-blackPill text-white border-blackPill'
+              : 'bg-white dark:bg-darkCard text-textPrimary dark:text-darkText border-yolBorder dark:border-darkBorder hover:border-accentOrange'
+          }`}
+        >
+          <HelpCircle className="w-4 h-4" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('settings')}
+          title={t('nav.settings')}
+          aria-label={t('nav.settings')}
+          className={`hidden lg:flex w-9 h-9 md:w-10 md:h-10 rounded-full items-center justify-center shadow-soft border spring-btn shrink-0 transition-colors ${
+            activeTab === 'settings'
+              ? 'bg-blackPill text-white border-blackPill'
+              : 'bg-white dark:bg-darkCard text-textPrimary dark:text-darkText border-yolBorder dark:border-darkBorder hover:border-accentOrange'
+          }`}
+        >
+          <Settings className="w-4 h-4" />
+        </button>
 
         {/* Notifications Icon Button */}
         <div className="relative shrink-0">
