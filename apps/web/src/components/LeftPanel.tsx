@@ -745,7 +745,7 @@ export const LeftPanel: React.FC = () => {
   return (
     <aside 
       aria-label="Road Information and Weather Panel"
-      className="hidden md:flex flex-col gap-4 w-[420px] shrink-0 h-full overflow-y-auto pr-1 z-20 pb-4"
+      className="hidden md:flex flex-col gap-3 w-[365px] xl:w-[390px] shrink-0 h-full overflow-y-auto pr-1 z-20 pb-3"
     >
       {/* 1. Dual Route Search Box (Point A & Point B with Instant Swap - only shown before route calculation) */}
       {!activeRoute && (

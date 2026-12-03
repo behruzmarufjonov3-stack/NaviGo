@@ -42,7 +42,9 @@ import {
   Radio,
   Check,
   CheckCircle2,
-  Activity
+  Activity,
+  Maximize2,
+  Minimize2
 } from 'lucide-react';
 import { MapFeature, Report, GasStation } from '@yol/shared';
 import { DistrictWeather } from '../context/AppContext';
@@ -80,6 +82,7 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
 
     // Navigation states
     activeRoute,
+    setActiveRoute,
     originCoords,
     setOriginCoords,
     destinationCoords,
@@ -87,6 +90,7 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
     travelMode,
     requestRoute,
     isNavigating,
+    startNavigation,
     stopNavigation,
     currentNavStep,
     setCurrentNavStep,
@@ -118,6 +122,9 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
 
   const [selectedUserReport, setSelectedUserReport] = useState<Report | null>(null);
   const [isUpdatingGasStation, setIsUpdatingGasStation] = useState(false);
+  const [isMapMaximized, setIsMapMaximized] = useState(false);
+  const [showTrafficLayer, setShowTrafficLayer] = useState(true);
+  const [showWeatherLayer, setShowWeatherLayer] = useState(true);
   const [gasFeedbackToast, setGasFeedbackToast] = useState<string | null>(null);
   const [isOperatorEditOpen, setIsOperatorEditOpen] = useState(false);
   const [opIsOpen, setOpIsOpen] = useState(true);
@@ -361,15 +368,16 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
               'line-cap': 'round'
             },
             paint: {
-              'line-color': '#EF4444',
-              'line-width': 7,
+              'line-color': '#E8593A',
+              'line-width': 7.5,
               'line-opacity': 0.98
             }
           }
         ]
       },
       center: [userCoords.lon, userCoords.lat],
-      zoom: 13,
+      zoom: 13.5,
+      maxZoom: 20,
       attributionControl: false
     });
 
@@ -520,7 +528,122 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
       .addTo(mapRef.current);
     markersRef.current.push(userMarker);
 
-    // 2. Gas Station Pins (Metan, Propan, Benzin — Crowdsourced Queue & Status)
+    // 2. Weather & Air Quality District Pins (Crisp 3-Color Brand Style)
+    if (variant !== 'bare' && showWeatherLayer) {
+      const weatherListToRender = activeRoute && activeRoute.destinationWeather && destinationCoords
+        ? [
+            {
+              name: activeRoute.destinationWeather.city || destinationCoords.name,
+              lat: destinationCoords.lat + 0.008,
+              lon: destinationCoords.lon + 0.008,
+              temp: activeRoute.destinationWeather.temperatureC,
+              aqi: activeRoute.destinationAirQuality?.aqi || 28,
+              aqiLevel: (activeRoute.destinationAirQuality?.aqiLevel === 'Good'
+                ? 'Good'
+                : activeRoute.destinationAirQuality?.aqiLevel === 'Moderate'
+                ? 'Moderate'
+                : 'Unhealthy') as 'Good' | 'Moderate' | 'Unhealthy',
+              wind: activeRoute.destinationWeather.windSpeedKmh || 10
+            }
+          ]
+        : districtsWeather;
+
+      weatherListToRender.forEach((district) => {
+        const el = document.createElement('div');
+        el.className = 'cursor-pointer transform hover:scale-110 transition-transform select-none';
+
+        const aqiBg = district.aqiLevel === 'Unhealthy'
+          ? 'bg-accentOrange text-white'
+          : 'bg-blackPill text-white';
+
+        el.innerHTML = `
+          <div class="flex items-center gap-1 md:gap-1.5 px-2 py-0.5 md:px-2.5 md:py-1 rounded-full bg-white dark:bg-darkCard shadow-md text-[10px] md:text-xs font-bold border border-yolBorder dark:border-darkBorder">
+            <svg class="w-3 h-3 md:w-3.5 md:h-3.5 text-accentOrange fill-current" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5"/>
+              <path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41m14.14-14.14l-1.41 1.41"/>
+            </svg>
+            <span class="text-textPrimary dark:text-darkText font-black">${district.temp > 0 ? '+' : ''}${district.temp}°</span>
+            <span class="px-1 md:px-1.5 py-0.5 rounded text-[9px] md:text-[10px] font-bold ${aqiBg}">AQI ${district.aqi}</span>
+          </div>
+        `;
+
+        el.onclick = () => {
+          setSelectedFeature(null);
+          setSelectedUserReport(null);
+          setSelectedGasStation(null);
+          setSelectedDistrict(district);
+        };
+
+        const marker = new maplibregl.Marker({ element: el })
+          .setLngLat([district.lon, district.lat])
+          .addTo(mapRef.current!);
+
+        markersRef.current.push(marker);
+      });
+    }
+
+    // 3. Live Traffic & Road Incident Markers (Crisp 3-Color Brand Pins)
+    if (variant !== 'bare' && showTrafficLayer) {
+      const visibleFeatures = activeRoute
+        ? (activeRoute.routeIncidents && activeRoute.routeIncidents.length > 0
+            ? activeRoute.routeIncidents
+            : features.filter(f =>
+                activeRoute.coordinates.some(([lon, lat]) => Math.hypot(f.latitude - lat, f.longitude - lon) <= 0.04)
+              ))
+        : features;
+
+      visibleFeatures.forEach((feature) => {
+        const el = document.createElement('div');
+        el.className = 'cursor-pointer select-none';
+
+        let badgeBg = 'bg-accentOrange';
+        let pinIconColor = 'text-white';
+        let svgHtml = '';
+
+        if (feature.featureType === 'traffic') {
+          badgeBg = 'bg-[#151218]';
+          pinIconColor = 'text-accentOrange';
+          svgHtml = `<svg class="w-3.5 h-3.5 text-accentOrange fill-current" viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>`;
+        } else if (feature.featureType === 'roadwork') {
+          badgeBg = 'bg-[#151218]';
+          pinIconColor = 'text-accentOrange';
+          svgHtml = `<svg class="w-3.5 h-3.5 text-accentOrange fill-none stroke-current stroke-2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l4 14H8l4-14zm-7 18h14M8 12h8m-6 4h4"/></svg>`;
+        } else if (feature.featureType === 'closure') {
+          badgeBg = 'bg-accentOrange';
+          pinIconColor = 'text-white';
+          svgHtml = `<svg class="w-3.5 h-3.5 text-white fill-none stroke-current stroke-2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M8 12h8"/></svg>`;
+        } else {
+          badgeBg = 'bg-accentOrange';
+          pinIconColor = 'text-white';
+          svgHtml = `<svg class="w-3.5 h-3.5 text-white fill-none stroke-current stroke-2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`;
+        }
+
+        el.title = feature.title;
+        el.innerHTML = `
+          <div class="relative flex flex-col items-center group cursor-pointer select-none" title="${feature.title}">
+            <div class="w-7 h-7 md:w-8 md:h-8 rounded-full ${badgeBg} ${pinIconColor} shadow-md border-2 border-white flex items-center justify-center transition-transform hover:scale-110">
+              ${svgHtml}
+            </div>
+            <div class="w-2 h-2 ${badgeBg} rotate-45 -mt-1 border-r border-b border-white shadow-xs"></div>
+          </div>
+        `;
+
+        el.onclick = () => {
+          setSelectedDistrict(null);
+          setSelectedUserReport(null);
+          setSelectedGasStation(null);
+          setSelectedFeature(feature);
+        };
+
+        const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
+          .setLngLat([feature.longitude, feature.latitude])
+          .addTo(mapRef.current!);
+
+        markersRef.current.push(marker);
+      });
+    }
+
+    // 4. Gas Station Pins (Metan, Propan, Benzin — Crowdsourced Queue & Status)
     if (variant !== 'bare' && isGasLayerVisible) {
       gasStations.forEach((station) => {
         const el = document.createElement('div');
@@ -565,7 +688,7 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
         markersRef.current.push(marker);
       });
     }
-  }, [userCoords, locale, activeRoute, destinationCoords, gasStations, isGasLayerVisible]);
+  }, [features, districtsWeather, userCoords, locale, activeRoute, destinationCoords, gasStations, isGasLayerVisible, showTrafficLayer, showWeatherLayer]);
 
   // Handle route display, casing, traffic segments, ETA callout & bounding box
   useEffect(() => {
@@ -713,12 +836,12 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
       const distKm = (activeRoute.distanceMeters / 1000).toFixed(1);
       const incCount = activeRoute.routeIncidents?.length || 0;
       const etaHtml = `
-        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-slate-900/95 text-white shadow-2xl border-2 border-blue-400 text-xs font-black select-none pointer-events-none whitespace-nowrap">
-          <svg class="w-3.5 h-3.5 text-amber-400 fill-current" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#151218]/95 text-white shadow-2xl border-2 border-accentOrange text-xs font-black select-none pointer-events-none whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 text-accentOrange fill-current" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
           <span>${activeRoute.durationMinutes} min</span>
-          <span class="text-slate-400">•</span>
-          <span class="text-blue-200">${distKm} km</span>
-          ${incCount > 0 ? `<span class="ml-1 px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">${incCount}</span>` : ''}
+          <span class="text-gray-400">•</span>
+          <span class="text-white">${distKm} km</span>
+          ${incCount > 0 ? `<span class="ml-1 px-1.5 py-0.5 rounded-full bg-accentOrange text-white text-[10px] font-black">${incCount}</span>` : ''}
         </div>
       `;
       if (!routeEtaMarkerRef.current) {
@@ -775,14 +898,14 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
       const destTitle = destinationCoords?.name || activeRoute.destinationName || defaultDest;
       const destHtml = `
         <div class="relative flex flex-col items-center group cursor-pointer select-none">
-          <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white shadow-xl border border-rose-400/60 hover:scale-105 transition-transform">
-            <span class="w-4 h-4 rounded-md bg-white text-rose-600 font-black text-[10px] flex items-center justify-center shadow-xs">B</span>
-            <span class="font-black text-xs tracking-tight">${destTitle}</span>
+          <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-accentOrange hover:bg-orange-600 text-white shadow-xl border-2 border-white hover:scale-105 transition-transform">
+            <span class="w-4 h-4 rounded-md bg-white text-accentOrange font-black text-[10px] flex items-center justify-center shadow-xs">B</span>
+            <span class="font-black text-xs tracking-tight max-w-[180px] truncate">${destTitle}</span>
             <svg class="w-3.5 h-3.5 text-white fill-current shrink-0" viewBox="0 0 24 24">
               <path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6h-5.6z" />
             </svg>
           </div>
-          <div class="w-2.5 h-2.5 bg-rose-600 rotate-45 -mt-1.5 border-r border-b border-rose-400/60 shadow-sm"></div>
+          <div class="w-2.5 h-2.5 bg-accentOrange rotate-45 -mt-1.5 border-r border-b border-white shadow-sm"></div>
         </div>
       `;
       if (!routeEndMarkerRef.current) {
@@ -805,10 +928,12 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
     coordinates.forEach(c => bounds.extend(c));
     if (targetCoord) bounds.extend(targetCoord);
     
-    const leftPadding = typeof window !== 'undefined' && window.innerWidth > 1024 ? 400 : 60;
+    const isDesktop = typeof window !== 'undefined' && window.innerWidth > 1024;
     map.fitBounds(bounds, {
-      padding: { top: 80, bottom: 80, left: leftPadding, right: 70 },
-      maxZoom: 14
+      padding: isDesktop
+        ? { top: 80, bottom: 80, left: 60, right: 70 }
+        : { top: 95, bottom: 135, left: 28, right: 28 },
+      maxZoom: 16
     });
   }, [activeRoute, destinationCoords, originCoords]);
 
@@ -997,8 +1122,21 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
 
   const currentStep = activeRoute && isNavigating ? activeRoute.steps[currentNavStep] : null;
 
+  const toggleMaximizeMap = () => {
+    setIsMapMaximized(prev => !prev);
+    setTimeout(() => {
+      mapRef.current?.resize();
+    }, 90);
+  };
+
   return (
-    <div className="relative w-full h-full rounded-panel overflow-hidden shadow-float border border-yolBorder dark:border-darkBorder bg-appPanel dark:bg-darkPanel">
+    <div
+      className={
+        isMapMaximized
+          ? 'fixed inset-0 z-50 w-screen h-dvh overflow-hidden bg-appPanel dark:bg-darkPanel'
+          : 'relative w-full h-full rounded-none md:rounded-panel overflow-hidden shadow-float border-0 md:border border-yolBorder dark:border-darkBorder bg-appPanel dark:bg-darkPanel'
+      }
+    >
       {/* 1. Main Map Canvas */}
       <div ref={mapContainerRef} className="w-full h-full" />
 
@@ -1061,9 +1199,45 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
         </div>
       )}
 
-      {/* 2B. Right-Side Clean Map Controls (2D/3D, Zoom +/-, Compass, Info/Source, Recenter) */}
+      {/* 2B. Right-Side Clean Map Controls (Maximize, Traffic, Weather, 2D/3D, Zoom +/-, Compass, Recenter) */}
       {variant !== 'bare' && (
         <div className="absolute right-2.5 top-1/2 -translate-y-1/2 md:right-4 z-10 flex flex-col gap-1.5 md:gap-2">
+          <button
+            onClick={toggleMaximizeMap}
+            title={isMapMaximized ? "Xaritani kichraytirish" : "Xaritani to'liq ekran qilish"}
+            className={`w-9 h-9 md:w-11 md:h-11 rounded-xl md:rounded-2xl shadow-float border transition-all flex items-center justify-center ${
+              isMapMaximized
+                ? 'bg-blackPill text-accentOrange border-blackPill'
+                : 'bg-white dark:bg-darkCard text-textPrimary dark:text-darkText border-yolBorder dark:border-darkBorder hover:border-accentOrange'
+            }`}
+          >
+            {isMapMaximized ? <Minimize2 className="w-4 h-4 md:w-5 md:h-5" /> : <Maximize2 className="w-4 h-4 md:w-5 md:h-5" />}
+          </button>
+
+          <button
+            onClick={() => setShowTrafficLayer(v => !v)}
+            title={showTrafficLayer ? "Tirbandliklarni yashirish" : "Tirbandliklarni ko'rsatish"}
+            className={`w-9 h-9 md:w-11 md:h-11 rounded-xl md:rounded-2xl shadow-float border transition-all flex items-center justify-center ${
+              showTrafficLayer
+                ? 'bg-blackPill text-accentOrange border-blackPill'
+                : 'bg-white dark:bg-darkCard text-textSecondary dark:text-darkTextSec border-yolBorder dark:border-darkBorder hover:border-accentOrange'
+            }`}
+          >
+            <Car className="w-4 h-4 md:w-5 md:h-5" />
+          </button>
+
+          <button
+            onClick={() => setShowWeatherLayer(v => !v)}
+            title={showWeatherLayer ? "Ob-havoni yashirish" : "Ob-havoni ko'rsatish"}
+            className={`w-9 h-9 md:w-11 md:h-11 rounded-xl md:rounded-2xl shadow-float border transition-all flex items-center justify-center ${
+              showWeatherLayer
+                ? 'bg-blackPill text-accentOrange border-blackPill'
+                : 'bg-white dark:bg-darkCard text-textSecondary dark:text-darkTextSec border-yolBorder dark:border-darkBorder hover:border-accentOrange'
+            }`}
+          >
+            <CloudSun className="w-4 h-4 md:w-5 md:h-5" />
+          </button>
+
           <button
             onClick={toggle3DView}
             title="2D / 3D Perspektiva"
@@ -1109,6 +1283,38 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
           >
             <Navigation className="w-4 h-4 text-accentOrange" />
           </button>
+        </div>
+      )}
+
+      {/* 2B-GO. Floating Route Action & GO Button when Map is Maximized (Fullscreen) */}
+      {isMapMaximized && activeRoute && !isNavigating && variant !== 'bare' && (
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-white/95 dark:bg-darkCard/95 backdrop-blur-md p-3 rounded-2xl shadow-2xl border border-yolBorder dark:border-darkBorder flex items-center justify-between gap-3 animate-fade-in">
+          <div className="min-w-0">
+            <div className="text-xs font-black text-textPrimary dark:text-darkText truncate">
+              {destinationCoords?.name || activeRoute.destinationName || 'Manzil'}
+            </div>
+            <div className="text-[11px] font-bold text-textSecondary dark:text-darkTextSec">
+              {activeRoute.durationMinutes} min • {(activeRoute.distanceMeters / 1000).toFixed(1)} km
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={startNavigation}
+              className="px-5 py-2.5 rounded-full bg-accentOrange hover:bg-orange-600 text-white text-xs font-black shadow-md flex items-center gap-1.5 active:scale-95 transition-all"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              <span>GO / Ketdik</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveRoute(null)}
+              aria-label="Bekor qilish"
+              className="w-9 h-9 rounded-full bg-innerSoftArea dark:bg-gray-800 text-textPrimary dark:text-darkText flex items-center justify-center"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       )}
 

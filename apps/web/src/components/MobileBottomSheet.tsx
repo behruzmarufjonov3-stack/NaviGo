@@ -11,7 +11,8 @@ import {
   Navigation,
   CloudSun,
   Search,
-  X
+  X,
+  Play
 } from 'lucide-react';
 
 export const MobileBottomSheet: React.FC = () => {
@@ -22,7 +23,12 @@ export const MobileBottomSheet: React.FC = () => {
     setIsGasLayerVisible,
     setSelectedGasStation,
     setFocusedLocation,
+    destinationCoords,
     setDestinationCoords,
+    activeRoute,
+    setActiveRoute,
+    isNavigating,
+    startNavigation,
     requestRoute,
     userCoords,
     weather,
@@ -58,10 +64,50 @@ export const MobileBottomSheet: React.FC = () => {
     });
   }, [gasStations, mobileSearch, sortByQueue]);
 
+  // Hide bottom sheet completely during active turn-by-turn navigation so HUD is unobstructed
+  if (isNavigating) return null;
+
   return (
     <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex flex-col items-center pointer-events-none">
-      {/* Compact Floating Action Pills on Mobile (Hidden while drawer is open so screen stays clean) */}
-      {!isExpanded && (
+      {/* Prominent Mobile Route & GO / Ketdik Bar when a route is calculated */}
+      {activeRoute ? (
+        <div className="mb-2 px-3 w-full pointer-events-auto">
+          <div className="w-full bg-white/95 dark:bg-darkCard/95 backdrop-blur-md p-3 rounded-2xl shadow-2xl border border-yolBorder dark:border-darkBorder flex items-center justify-between gap-2.5 animate-fade-in">
+            <div className="min-w-0">
+              <div className="text-xs font-black text-textPrimary dark:text-darkText truncate">
+                {destinationCoords?.name || activeRoute.destinationName || 'Tanlangan manzil'}
+              </div>
+              <div className="text-[11px] font-bold text-textSecondary dark:text-darkTextSec flex items-center gap-1.5 mt-0.5">
+                <span className="text-accentOrange font-black">{activeRoute.durationMinutes} min</span>
+                <span>•</span>
+                <span>{(activeRoute.distanceMeters / 1000).toFixed(1)} km</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsExpanded(false);
+                  startNavigation();
+                }}
+                className="px-4 py-2.5 rounded-full bg-accentOrange hover:bg-orange-600 text-white font-black text-xs shadow-md flex items-center gap-1.5 active:scale-95 transition-all"
+              >
+                <Play className="w-3.5 h-3.5 fill-current" />
+                <span>GO</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveRoute(null)}
+                aria-label="Marshrutni bekor qilish"
+                className="w-9 h-9 rounded-full bg-innerSoftArea dark:bg-gray-800 text-textPrimary dark:text-darkText flex items-center justify-center border border-yolBorder dark:border-gray-700 active:scale-95"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : !isExpanded && (
         <div className="mb-2 px-3 w-full flex items-center justify-center gap-2 pointer-events-auto">
           <button
             type="button"
