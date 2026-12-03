@@ -1014,6 +1014,53 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   };
 
   const reportGasStationUpdate = async (stationId: string, payload: GasStationUpdatePayload) => {
+    const applyLocalPatch = (s: GasStation & { distanceKm?: number }) => {
+      if (s.id !== stationId) return s;
+      const nextQueue = payload.queueCarsCount !== undefined ? payload.queueCarsCount : s.queueCarsCount;
+      const nextWait = Math.max(2, Math.round(nextQueue * 1.5));
+      const nextVotes = {
+        goodPressure: s.communityVotes?.goodPressure ?? 12,
+        lowQueue: s.communityVotes?.lowQueue ?? 8,
+        highQueue: s.communityVotes?.highQueue ?? 2,
+        closed: s.communityVotes?.closed ?? 0
+      };
+      if (payload.voteType === 'good_pressure') nextVotes.goodPressure += 1;
+      if (payload.voteType === 'low_queue') nextVotes.lowQueue += 1;
+      if (payload.voteType === 'high_queue') nextVotes.highQueue += 1;
+      if (payload.voteType === 'closed') nextVotes.closed += 1;
+
+      const nextIsOpen =
+        payload.isOpen !== undefined
+          ? payload.isOpen
+          : payload.voteType === 'closed'
+          ? false
+          : payload.voteType === 'open'
+          ? true
+          : s.isOpen;
+
+      return {
+        ...s,
+        isOpen: nextIsOpen,
+        pressureBar: payload.pressureBar !== undefined ? payload.pressureBar : s.pressureBar,
+        queueCarsCount: nextQueue,
+        waitMinutesEstimated: nextWait,
+        estimatedWaitMinutes: nextWait,
+        statusNote: payload.note || s.statusNote,
+        pricePerUnit: payload.prices ? { ...s.pricePerUnit, ...payload.prices } : s.pricePerUnit,
+        prices: payload.prices ? { ...(s.prices || s.pricePerUnit), ...payload.prices } : (s.prices || s.pricePerUnit),
+        communityVotes: nextVotes,
+        verifiedByDriversCount: (s.verifiedByDriversCount || 0) + 1,
+        lastReportedMinutesAgo: 0,
+        updatedAt: new Date().toISOString(),
+        dataSource: payload.dataSource || s.dataSource || 'drivers',
+        lastReportedBy: payload.reporterName || (payload.dataSource === 'operator' ? "Shoxobcha ma'muri" : "Haydovchilar tasdig'i")
+      };
+    };
+
+    // Instant optimistic update so UI responds immediately
+    setGasStations(prev => prev.map(applyLocalPatch));
+    setSelectedGasStation(prev => (prev && prev.id === stationId ? applyLocalPatch(prev) : prev));
+
     try {
       const res = await fetch(`/api/v1/gas-stations/${stationId}/report`, {
         method: 'POST',
@@ -1028,7 +1075,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         }
       }
     } catch (e) {
-      console.warn('Report gas station error:', e);
+      console.warn('Report gas station error (kept local optimistic update):', e);
     }
   };
 

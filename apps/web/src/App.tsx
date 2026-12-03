@@ -16,7 +16,6 @@ import { AnalystWorkspace } from './components/AnalystWorkspace';
 import { SettingsModal } from './components/SettingsModal';
 import { ListAlternativeModal } from './components/ListAlternativeModal';
 import { NotificationsModal } from './components/NotificationsModal';
-import { AmbulanceApp } from './ambulance/AmbulanceApp';
 import { FuelSelectorModal } from './components/FuelSelectorModal';
 import { UserProfileModal } from './components/UserProfileModal';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
@@ -82,31 +81,10 @@ export const MainLayout: React.FC = () => {
 };
 
 export function App() {
-  const [route, setRoute] = React.useState(window.location.hash);
-
-  React.useEffect(() => {
-    const handleHashChange = () => setRoute(window.location.hash);
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
-
-  const isEmergencyRoute = [
-    '#/ambulance',
-    '#/police',
-    '#/fire',
-    '#/gas',
-    '#/rescue',
-    '#/103',
-    '#/102',
-    '#/101',
-    '#/104',
-    '#/1050'
-  ].includes(route);
-
   return (
     <ErrorBoundary>
       <AppProvider>
-        {isEmergencyRoute ? <AmbulanceApp /> : <MainLayout />}
+        <MainLayout />
       </AppProvider>
     </ErrorBoundary>
   );

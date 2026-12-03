@@ -9,7 +9,8 @@ import {
   BarChart3, 
   HelpCircle, 
   Settings, 
-  FileText 
+  Fuel,
+  ShieldCheck 
 } from 'lucide-react';
 import { SupportedLocale } from '@yol/shared';
 import { NaviGoLogo } from './NaviGoLogo';
@@ -25,6 +26,8 @@ export const Header: React.FC = () => {
     setIsAuthOpen,
     setIsProfileModalOpen,
     setIsNotificationsOpen,
+    setIsFuelModalOpen,
+    setIsLegendOpen,
     notifications
   } = useApp();
 
@@ -112,16 +115,21 @@ export const Header: React.FC = () => {
         </button>
 
         <button
-          data-nav-id="my-reports"
-          onClick={() => setActiveTab('my-reports')}
-          className={`relative z-10 flex items-center gap-1.5 px-3 py-1.5 xl:px-4 xl:py-2 rounded-full font-semibold text-xs xl:text-sm whitespace-nowrap shrink-0 transition-colors duration-200 active:scale-95 ${
-            activeTab === 'my-reports'
-              ? 'text-white'
-              : 'text-textSecondary dark:text-darkTextSec hover:text-textPrimary dark:hover:text-white'
-          }`}
+          type="button"
+          onClick={() => setIsFuelModalOpen(true)}
+          className="relative z-10 flex items-center gap-1.5 px-3 py-1.5 xl:px-4 xl:py-2 rounded-full font-semibold text-xs xl:text-sm whitespace-nowrap shrink-0 transition-colors duration-200 active:scale-95 text-textSecondary dark:text-darkTextSec hover:text-accentOrange"
         >
-          <FileText className="w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0" />
-          <span>{t('nav.myReports')}</span>
+          <Fuel className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-accentOrange shrink-0" />
+          <span>Zapravkalar</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setIsLegendOpen(true)}
+          className="relative z-10 flex items-center gap-1.5 px-3 py-1.5 xl:px-4 xl:py-2 rounded-full font-semibold text-xs xl:text-sm whitespace-nowrap shrink-0 transition-colors duration-200 active:scale-95 text-textSecondary dark:text-darkTextSec hover:text-accentOrange"
+        >
+          <ShieldCheck className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-accentOrange shrink-0" />
+          <span>Manba</span>
         </button>
 
         <button

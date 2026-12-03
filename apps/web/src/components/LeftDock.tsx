@@ -5,8 +5,11 @@ import {
   Moon, 
   LogOut, 
   Eye, 
-  Truck, 
   Fuel, 
+  Flame,
+  Gauge,
+  Droplet,
+  ShieldCheck,
   UtensilsCrossed, 
   ShoppingBag, 
   HeartPulse,
@@ -267,6 +270,10 @@ export const LeftDock: React.FC = () => {
     logout, 
     setIsAuthOpen, 
     setIsFuelModalOpen,
+    setIsLegendOpen,
+    gasFilter,
+    setGasFilter,
+    setIsGasLayerVisible,
     requestRoute,
     setDestinationCoords,
     setFocusedLocation,
@@ -524,37 +531,87 @@ export const LeftDock: React.FC = () => {
         aria-label="Navigation Dock"
         className="hidden xl:flex flex-col items-center justify-between py-4 px-2 w-[72px] bg-white dark:bg-darkCard rounded-3xl shadow-soft border border-gray-200/90 dark:border-darkBorder my-2 ml-4 z-20 max-h-[calc(100vh-2rem)] overflow-y-auto no-scrollbar"
       >
-        {/* Top Dock Items */}
+        {/* Top Dock Items — 100% Focused on Fuel & Methane Queue Navigation */}
         <div className="flex flex-col items-center gap-3 w-full">
-          {/* Favqulodda Xizmatlar (103, 102, 101, 104, 1050) Navigation Pill */}
-          <a
-            href="#/ambulance"
-            title="Favqulodda Xizmatlar (103, 102, 101, 104, 1050)"
+          {/* Primary CTA: Yoqilg'i & Metan Shoxobchalari Ro'yxati */}
+          <button
+            onClick={() => setIsFuelModalOpen(true)}
+            title="Barcha Zapravkalar, Narxlar va Navbatlar"
             className="flex flex-col items-center gap-1 group transition-transform active:scale-95"
           >
             <div className="w-11 h-11 rounded-2xl bg-accentOrange hover:bg-orange-600 text-white flex items-center justify-center shadow-xs transition-colors">
-              <Truck className="w-5 h-5 text-white" />
+              <Fuel className="w-5 h-5 text-white" />
             </div>
-            <span className="text-[10px] font-black text-accentOrange uppercase tracking-tight">
-              SOS
-            </span>
-          </a>
-
-          {/* Yoqilg'i & Gaz Shoxobchalari (Formal Sleek Style) */}
-          <button
-            onClick={() => setIsFuelModalOpen(true)}
-            title="Yoqilg'i & Zapravkalar (Metan bosimi, Benzin navlari va narxlari, Propan)"
-            className="flex flex-col items-center gap-1 group transition-transform active:scale-95"
-          >
-            <div className="w-11 h-11 rounded-2xl bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 flex items-center justify-center shadow-2xs transition-colors spring-btn">
-              <Fuel className="w-5 h-5 text-gray-800 dark:text-gray-200" />
-            </div>
-            <span className="text-[10px] font-bold text-gray-700 dark:text-gray-300 tracking-tight text-center leading-tight">
+            <span className="text-[10px] font-black text-accentOrange tracking-tight text-center leading-tight">
               Zapravka
             </span>
           </button>
 
-          {/* UY (Home) Manzili Tugmasi (Formal Sleek Style) */}
+          {/* Quick Fuel Filters: Metan, Propan, Benzin */}
+          <button
+            onClick={() => {
+              setIsGasLayerVisible(true);
+              setGasFilter(gasFilter === 'metan' ? 'all' : 'metan');
+            }}
+            title="Faqat Metan (AGTKSh) shoxobchalari va navbatlari"
+            className="flex flex-col items-center gap-1 group transition-transform active:scale-95"
+          >
+            <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shadow-2xs transition-all ${
+              gasFilter === 'metan'
+                ? 'bg-blackPill text-accentOrange ring-2 ring-accentOrange'
+                : 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200'
+            }`}>
+              <Flame className="w-5 h-5" />
+            </div>
+            <span className={`text-[10px] font-bold tracking-tight ${gasFilter === 'metan' ? 'text-accentOrange font-black' : 'text-gray-700 dark:text-gray-300'}`}>
+              Metan
+            </span>
+          </button>
+
+          <button
+            onClick={() => {
+              setIsGasLayerVisible(true);
+              setGasFilter(gasFilter === 'propan' ? 'all' : 'propan');
+            }}
+            title="Faqat Propan shoxobchalari"
+            className="flex flex-col items-center gap-1 group transition-transform active:scale-95"
+          >
+            <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shadow-2xs transition-all ${
+              gasFilter === 'propan'
+                ? 'bg-blackPill text-accentOrange ring-2 ring-accentOrange'
+                : 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200'
+            }`}>
+              <Gauge className="w-5 h-5" />
+            </div>
+            <span className={`text-[10px] font-bold tracking-tight ${gasFilter === 'propan' ? 'text-accentOrange font-black' : 'text-gray-700 dark:text-gray-300'}`}>
+              Propan
+            </span>
+          </button>
+
+          <button
+            onClick={() => {
+              setIsGasLayerVisible(true);
+              setGasFilter(gasFilter === 'petrol' ? 'all' : 'petrol');
+            }}
+            title="Faqat Benzin (AI-80/92/95/98) shoxobchalari"
+            className="flex flex-col items-center gap-1 group transition-transform active:scale-95"
+          >
+            <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shadow-2xs transition-all ${
+              gasFilter === 'petrol'
+                ? 'bg-blackPill text-accentOrange ring-2 ring-accentOrange'
+                : 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200'
+            }`}>
+              <Droplet className="w-5 h-5" />
+            </div>
+            <span className={`text-[10px] font-bold tracking-tight ${gasFilter === 'petrol' ? 'text-accentOrange font-black' : 'text-gray-700 dark:text-gray-300'}`}>
+              Benzin
+            </span>
+          </button>
+
+          {/* Divider */}
+          <div className="w-8 h-px bg-gray-200 dark:bg-gray-700 my-0.5"></div>
+
+          {/* UY (Home) Manzili Tugmasi */}
           <button
             onClick={() => handleOpenAddressModal('home')}
             title={savedPlaces.home && isValidPlace(savedPlaces.home) ? `Uy manzili: ${savedPlaces.home.address}` : "Uy manzilini kiritish / Marshrut"}
@@ -575,7 +632,7 @@ export const LeftDock: React.FC = () => {
             </span>
           </button>
 
-          {/* ISH (Work) Manzili Tugmasi (Formal Sleek Style) */}
+          {/* ISH (Work) Manzili Tugmasi */}
           <button
             onClick={() => handleOpenAddressModal('work')}
             title={savedPlaces.work && isValidPlace(savedPlaces.work) ? `Ishxona manzili: ${savedPlaces.work.address}` : "Ishxona manzilini kiritish / Marshrut"}
@@ -596,60 +653,17 @@ export const LeftDock: React.FC = () => {
             </span>
           </button>
 
-          {/* Divider */}
-          <div className="w-8 h-px bg-gray-200 dark:bg-gray-700 my-0.5"></div>
-
-          {/* 1. RESTORAN & KAFELAR (Formal Sleek Style) */}
+          {/* Data Source & Transparency Info Button */}
           <button
-            onClick={() => handleToggleCategory('restaurant')}
-            title="Ko'p boriladigan Restoran & Kafelar"
-            className={`relative flex flex-col items-center gap-1 group transition-all spring-btn active:scale-95 ${activeCategory === 'restaurant' ? 'scale-105' : ''}`}
+            onClick={() => setIsLegendOpen(true)}
+            title="Ma'lumotlar manbasi: Navbat va bosim qayerdan olinadi?"
+            className="flex flex-col items-center gap-1 group transition-transform active:scale-95"
           >
-            <div className={`relative w-11 h-11 rounded-2xl flex items-center justify-center shadow-2xs transition-all duration-200 ${
-              activeCategory === 'restaurant' 
-                ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-950 ring-2 ring-gray-400 dark:ring-gray-500 shadow-sm' 
-                : 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200'
-            }`}>
-              <UtensilsCrossed className="w-5 h-5" />
+            <div className="w-11 h-11 rounded-2xl bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 flex items-center justify-center shadow-2xs transition-colors">
+              <ShieldCheck className="w-5 h-5 text-accentOrange" />
             </div>
             <span className="text-[10px] font-bold text-gray-700 dark:text-gray-300 tracking-tight text-center leading-tight">
-              Restoran
-            </span>
-          </button>
-
-          {/* 2. DO'KONLAR & BOZOR (Formal Sleek Style) */}
-          <button
-            onClick={() => handleToggleCategory('shop')}
-            title="Do'konlar, Bozorlar va Supermarketlar"
-            className={`relative flex flex-col items-center gap-1 group transition-all spring-btn active:scale-95 ${activeCategory === 'shop' ? 'scale-105' : ''}`}
-          >
-            <div className={`relative w-11 h-11 rounded-2xl flex items-center justify-center shadow-2xs transition-all duration-200 ${
-              activeCategory === 'shop' 
-                ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-950 ring-2 ring-gray-400 dark:ring-gray-500 shadow-sm' 
-                : 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200'
-            }`}>
-              <ShoppingBag className="w-5 h-5" />
-            </div>
-            <span className="text-[10px] font-bold text-gray-700 dark:text-gray-300 tracking-tight text-center leading-tight">
-              Do'kon
-            </span>
-          </button>
-
-          {/* 3. SHIFOXONA & TIBBIYOT (Formal Sleek Style) */}
-          <button
-            onClick={() => handleToggleCategory('hospital')}
-            title="Shifoxonalar, Klinikalar va Dorixonalar"
-            className={`relative flex flex-col items-center gap-1 group transition-all spring-btn active:scale-95 ${activeCategory === 'hospital' ? 'scale-105' : ''}`}
-          >
-            <div className={`relative w-11 h-11 rounded-2xl flex items-center justify-center shadow-2xs transition-all duration-200 ${
-              activeCategory === 'hospital' 
-                ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-950 ring-2 ring-gray-400 dark:ring-gray-500 shadow-sm' 
-                : 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200'
-            }`}>
-              <HeartPulse className="w-5 h-5" />
-            </div>
-            <span className="text-[10px] font-bold text-gray-700 dark:text-gray-300 tracking-tight text-center leading-tight">
-              Tibbiyot
+              Manba
             </span>
           </button>
         </div>

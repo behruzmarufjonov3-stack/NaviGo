@@ -7,64 +7,57 @@ import {
   FileText, 
   HelpCircle, 
   Settings, 
-  Plus,
-  Truck,
-  Fuel
+  Fuel,
+  ShieldCheck,
+  Car,
+  Navigation
 } from 'lucide-react';
 
 export const MobileBottomSheet: React.FC = () => {
   const { 
-    features, 
-    weather, 
-    airQuality, 
-    activeRoute,
-    userCoords,
+    gasStations,
+    setSelectedGasStation,
     setFocusedLocation,
+    setDestinationCoords,
+    requestRoute,
+    userCoords,
     activeTab, 
     setActiveTab, 
-    setIsReportingOpen,
     setIsFuelModalOpen,
+    setIsLegendOpen,
     t 
   } = useApp();
 
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const activeWeather = activeRoute?.destinationWeather || weather;
-  const activeAqi = activeRoute?.destinationAirQuality || airQuality;
-  const displayedFeatures = activeRoute
-    ? (activeRoute.routeIncidents || [])
-    : features.filter(
-        f => Boolean(f.linkedReportId) || Math.hypot(f.latitude - userCoords.lat, f.longitude - userCoords.lon) <= 0.25
-      );
+  const openStations = gasStations.filter(s => s.isOpen);
+  const sortedStations = [...gasStations].sort((a, b) => {
+    if (a.isOpen !== b.isOpen) return a.isOpen ? -1 : 1;
+    return (a.queueCarsCount ?? 0) - (b.queueCarsCount ?? 0);
+  });
+
+  const shortestWait = openStations.length > 0
+    ? Math.min(...openStations.map(s => s.estimatedWaitMinutes || s.waitMinutesEstimated || 4))
+    : 3;
 
   return (
     <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex flex-col items-center pointer-events-none">
-      {/* Compact Floating Action Pills on Mobile: SOS, Zapravka & Report */}
+      {/* Compact Floating Action Pills on Mobile: Zapravkalar & Data Source */}
       <div className="mb-2 px-3 w-full flex items-center justify-center gap-2 pointer-events-auto">
-        <a
-          href="#/ambulance"
-          className="flex items-center gap-1.5 bg-accentOrange hover:bg-orange-600 text-white px-3 py-1.5 rounded-full shadow-md font-extrabold text-[11px] border border-white/40 whitespace-nowrap active:scale-95 transition-all"
-        >
-          <Truck className="w-3.5 h-3.5 text-white shrink-0" />
-          <span>SOS (103)</span>
-        </a>
-
         <button
           onClick={() => setIsFuelModalOpen(true)}
-          className="flex items-center gap-1.5 bg-white dark:bg-darkCard text-textPrimary dark:text-darkText px-3 py-1.5 rounded-full shadow-md font-extrabold text-[11px] border border-yolBorder dark:border-darkBorder whitespace-nowrap active:scale-95 transition-all"
+          className="flex items-center gap-1.5 bg-accentOrange hover:bg-orange-600 text-white px-3.5 py-1.5 rounded-full shadow-md font-extrabold text-[11px] border border-white/40 whitespace-nowrap active:scale-95 transition-all"
         >
-          <Fuel className="w-3.5 h-3.5 text-accentOrange shrink-0" />
-          <span>Zapravka</span>
+          <Fuel className="w-3.5 h-3.5 text-white shrink-0" />
+          <span>Zapravkalar ({openStations.length})</span>
         </button>
 
         <button
-          onClick={() => setIsReportingOpen(true)}
-          className="flex items-center gap-1.5 bg-blackPill text-white px-3 py-1.5 rounded-full shadow-md font-bold text-[11px] border border-white/20 whitespace-nowrap active:scale-95 transition-all"
+          onClick={() => setIsLegendOpen(true)}
+          className="flex items-center gap-1.5 bg-blackPill text-white px-3.5 py-1.5 rounded-full shadow-md font-bold text-[11px] border border-white/20 whitespace-nowrap active:scale-95 transition-all"
         >
-          <div className="w-4 h-4 rounded-full bg-accentOrange flex items-center justify-center text-white shrink-0">
-            <Plus className="w-3 h-3 stroke-[3]" />
-          </div>
-          <span>Xabar berish</span>
+          <ShieldCheck className="w-3.5 h-3.5 text-accentOrange shrink-0" />
+          <span>Manba qayerdan?</span>
         </button>
       </div>
 
@@ -80,15 +73,13 @@ export const MobileBottomSheet: React.FC = () => {
             <div className="flex items-center gap-1.5 text-left min-w-0">
               <span className="w-2 h-2 rounded-full bg-accentOrange animate-ping shrink-0"></span>
               <span className="text-xs font-extrabold text-textPrimary dark:text-darkText truncate">
-                {displayedFeatures.length} {t('roads.summarySuffix')}
+                {openStations.length} ta ochiq zapravka
               </span>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
-              {activeWeather && (
-                <span className="text-[11px] font-bold text-textSecondary dark:text-darkTextSec whitespace-nowrap">
-                  {activeWeather.city}: {activeWeather.temperatureC > 0 ? '+' : ''}{activeWeather.temperatureC}°C
-                </span>
-              )}
+              <span className="text-[11px] font-bold text-textSecondary dark:text-darkTextSec whitespace-nowrap">
+                Bo'shroq: ~{shortestWait} daq
+              </span>
               {isExpanded ? (
                 <ChevronDown className="w-4 h-4 text-textSecondary shrink-0" />
               ) : (
@@ -98,56 +89,67 @@ export const MobileBottomSheet: React.FC = () => {
           </div>
         </button>
 
-        {/* Expanded Drawer Content */}
+        {/* Expanded Drawer Content — Focused on Live Gas Station Queues */}
         {isExpanded && (
-          <div className="px-5 py-3 max-h-[50vh] overflow-y-auto space-y-3">
-            {/* Weather & AQI Mini Card */}
-            {activeWeather && (
-              <div className="p-3.5 rounded-2xl bg-innerSoftArea dark:bg-gray-800 border border-yolBorder dark:border-gray-700">
-                <div className="flex justify-between items-center text-xs font-bold text-textPrimary dark:text-darkText">
-                  <span>{activeWeather.city}</span>
-                  <span className="text-statusSuccess">AQI: {activeAqi?.aqi || 28} ({activeAqi?.aqiLevel || 'Good'})</span>
-                </div>
-                <div className="text-xl font-extrabold text-textPrimary dark:text-darkText mt-1">
-                  {activeWeather.temperatureC > 0 ? '+' : ''}{activeWeather.temperatureC}°C
-                </div>
-                <p className="text-[11px] text-textSecondary dark:text-darkTextSec mt-1">
-                  {activeAqi?.advice}
-                </p>
-              </div>
-            )}
-
-            {/* Road Incidents List */}
-            <div className="space-y-2">
-              <span className="text-xs font-bold text-textSecondary uppercase">
-                {activeRoute ? "Yo'nalishdagi muammolar" : t('roads.title')}
+          <div className="px-4 py-3 max-h-[52vh] overflow-y-auto space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-extrabold text-textSecondary uppercase tracking-wider">
+                Eng kam navbatli shoxobchalar
               </span>
-              {displayedFeatures.map((item) => (
+              <span className="text-[10px] font-bold text-accentOrange">
+                Haydovchilar tasdig'i
+              </span>
+            </div>
+
+            {sortedStations.slice(0, 12).map((station) => {
+              const waitMins = station.estimatedWaitMinutes || station.waitMinutesEstimated || Math.max(2, Math.round((station.queueCarsCount || 0) * 1.5));
+              return (
                 <div
-                  key={item.id}
+                  key={station.id}
                   onClick={() => {
-                    setFocusedLocation({ lat: item.latitude, lon: item.longitude });
+                    setFocusedLocation({ lat: station.latitude, lon: station.longitude });
+                    setSelectedGasStation(station);
                     setIsExpanded(false);
                   }}
-                  className="p-3 rounded-xl bg-innerSoftArea dark:bg-gray-800 border border-yolBorder dark:border-gray-700 text-xs cursor-pointer"
+                  className="p-3 rounded-xl bg-innerSoftArea dark:bg-gray-800 border border-yolBorder dark:border-gray-700 text-xs cursor-pointer flex items-center justify-between gap-2"
                 >
-                  <div className="flex justify-between items-center font-bold text-textPrimary dark:text-darkText">
-                    <span>{item.title}</span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-orangeTint text-accentOrange">
-                      {item.source}
-                    </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-black uppercase px-1.5 py-0.2 rounded bg-white dark:bg-gray-700 text-textPrimary dark:text-darkText">
+                        {station.brand}
+                      </span>
+                      <span className="text-[10px] font-bold text-accentOrange">
+                        {station.isOpen ? `Navbat: ${station.queueCarsCount} ta (~${waitMins} daq)` : 'Yopiq'}
+                      </span>
+                    </div>
+                    <div className="font-bold text-textPrimary dark:text-darkText truncate mt-0.5">
+                      {station.name}
+                    </div>
                   </div>
-                  <p className="text-[11px] text-textSecondary mt-0.5">{item.description}</p>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDestinationCoords({ lat: station.latitude, lon: station.longitude, name: station.name });
+                      requestRoute(station.latitude, station.longitude, 'car', station.name, userCoords.lat, userCoords.lon, 'Mening joylashuvim');
+                      setIsExpanded(false);
+                    }}
+                    className="px-2.5 py-1.5 rounded-full bg-blackPill text-white text-[10px] font-bold flex items-center gap-1 shrink-0"
+                  >
+                    <Navigation className="w-3 h-3 text-accentOrange" />
+                    <span>Borish</span>
+                  </button>
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
         )}
 
         {/* Bottom Floating Nav Bar (Mobile Tabs) */}
         <nav 
           aria-label="Mobile Navigation"
-          className="flex items-center justify-around py-3 px-2 border-t border-yolBorder dark:border-darkBorder"
+          className="flex items-center justify-around py-2.5 px-2 border-t border-yolBorder dark:border-darkBorder"
         >
           <button
             onClick={() => { setActiveTab('map'); setIsExpanded(false); }}
@@ -160,13 +162,11 @@ export const MobileBottomSheet: React.FC = () => {
           </button>
 
           <button
-            onClick={() => { setActiveTab('my-reports'); setIsExpanded(false); }}
-            className={`flex flex-col items-center gap-1 ${
-              activeTab === 'my-reports' ? 'text-accentOrange font-bold' : 'text-textSecondary'
-            }`}
+            onClick={() => { setIsFuelModalOpen(true); setIsExpanded(false); }}
+            className="flex flex-col items-center gap-1 text-textSecondary hover:text-accentOrange"
           >
-            <FileText className="w-5 h-5" />
-            <span className="text-[10px]">{t('nav.myReports')}</span>
+            <Fuel className="w-5 h-5" />
+            <span className="text-[10px]">Zapravka</span>
           </button>
 
           <button

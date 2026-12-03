@@ -38,16 +38,19 @@ gasStationRouter.get('/:id', (req: Request, res: Response) => {
   res.json({ station });
 });
 
-// POST /api/v1/gas-stations/:id/report (Community live update)
+// POST /api/v1/gas-stations/:id/report (Community live update & Station Operator update)
 gasStationRouter.post('/:id/report', (req: Request, res: Response) => {
-  const { isOpen, pressureBar, queueCarsCount, voteType, note } = req.body;
+  const { isOpen, pressureBar, queueCarsCount, voteType, note, dataSource, reporterName, prices } = req.body;
   const updated = gasStationStore.updateReport(req.params.id, {
     stationId: req.params.id,
     isOpen,
     pressureBar,
     queueCarsCount,
     voteType,
-    note
+    note,
+    dataSource,
+    reporterName,
+    prices
   });
 
   if (!updated) {

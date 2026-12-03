@@ -40,7 +40,7 @@ import {
   Gauge,
   Flag,
   Activity,
-  Siren
+  ShieldCheck
 } from 'lucide-react';
 import { TravelMode } from '../context/AppContext';
 
@@ -281,11 +281,13 @@ export const LeftPanel: React.FC = () => {
     destinationCoords,
     setDestinationCoords,
     gasStations,
+    gasFilter,
+    setGasFilter,
     isGasLayerVisible,
     setIsGasLayerVisible,
     setSelectedGasStation,
-    triggerDemoV2XAlert,
-    approachingAlert,
+    setIsLegendOpen,
+    setIsFuelModalOpen,
     refreshData
   } = useApp();
 
@@ -724,11 +726,21 @@ export const LeftPanel: React.FC = () => {
   });
 
   const sortedGasStations = useMemo(() => {
-    return [...gasStations].map(station => ({
+    const withDist = [...gasStations].map(station => ({
       ...station,
       distanceKm: calculateDistanceKm(userCoords.lat, userCoords.lon, station.latitude, station.longitude)
-    })).sort((a, b) => a.distanceKm - b.distanceKm);
-  }, [gasStations, userCoords]);
+    }));
+    if (activeFilter === 'low_queue') {
+      return withDist.sort((a, b) => {
+        if (a.isOpen !== b.isOpen) return a.isOpen ? -1 : 1;
+        return (a.queueCarsCount ?? 0) - (b.queueCarsCount ?? 0);
+      });
+    }
+    return withDist.sort((a, b) => {
+      if (a.isOpen !== b.isOpen) return a.isOpen ? -1 : 1;
+      return a.distanceKm - b.distanceKm;
+    });
+  }, [gasStations, userCoords, activeFilter]);
 
   return (
     <aside 
@@ -1004,38 +1016,46 @@ export const LeftPanel: React.FC = () => {
           </div>
         )}
 
-        {/* Filter Chips with Animated Sliding Pill */}
+        {/* Quick Fuel & Queue Filter Chips */}
         {!activeRoute && (
           <div ref={filterRef} className="relative flex items-center gap-1.5 pt-1 overflow-x-auto pb-1 no-scrollbar">
-            {/* Sliding Pill Indicator */}
-            <div
-              className="sliding-pill-indicator absolute top-1 bottom-1 bg-blackPill rounded-full shadow-sm pointer-events-none"
-              style={{
-                transform: `translateX(${filterPill.left}px)`,
-                width: `${filterPill.width}px`,
-                opacity: filterPill.opacity
-              }}
-            />
             {[
-              { id: 'all', label: t('roads.all') },
-              { id: 'accidents', label: t('roads.accidents') },
-              { id: 'traffic', label: t('roads.traffic') },
-              { id: 'roadwork', label: t('roads.roadWork') },
-              { id: 'closures', label: t('roads.closures') }
+              { id: 'all', label: 'Barchasi' },
+              { id: 'metan', label: 'Metan' },
+              { id: 'propan', label: 'Propan' },
+              { id: 'petrol', label: 'Benzin' }
             ].map((chip) => (
               <button
                 key={chip.id}
-                data-filter-id={chip.id}
-                onClick={() => setActiveFilter(chip.id)}
-                className={`relative z-10 px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors duration-200 spring-btn active:scale-90 ${
-                  activeFilter === chip.id
-                    ? 'text-white'
+                type="button"
+                onClick={() => {
+                  setIsGasLayerVisible(true);
+                  setGasFilter(chip.id as 'all' | 'metan' | 'propan' | 'petrol');
+                  setActiveFilter('all');
+                }}
+                className={`px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all active:scale-95 ${
+                  gasFilter === chip.id && activeFilter !== 'low_queue'
+                    ? 'bg-blackPill text-white shadow-xs'
                     : 'bg-innerSoftArea dark:bg-gray-800 text-textSecondary dark:text-darkTextSec hover:text-textPrimary'
                 }`}
               >
                 {chip.label}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => {
+                setIsGasLayerVisible(true);
+                setActiveFilter(activeFilter === 'low_queue' ? 'all' : 'low_queue');
+              }}
+              className={`px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all active:scale-95 ${
+                activeFilter === 'low_queue'
+                  ? 'bg-accentOrange text-white shadow-xs'
+                  : 'bg-orangeTint/70 text-accentOrange hover:bg-orangeTint'
+              }`}
+            >
+              Bo'shroq (Kam navbat)
+            </button>
           </div>
         )}
       </div>
@@ -1399,346 +1419,243 @@ export const LeftPanel: React.FC = () => {
         </div>
       ) : (
         <>
-          {/* 3. Weather & Air Quality Card */}
-          <div className="bg-white dark:bg-darkCard p-5 rounded-card shadow-soft border border-yolBorder dark:border-darkBorder">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 min-w-0 pr-1">
-                <span className="font-bold text-xs tracking-wider text-textPrimary dark:text-darkText uppercase truncate">
-                  {weather ? `${weather.city}, ${weather.country}` : 'Toshkent, O‘zbekiston'}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleGetGpsWeather}
-                  title={locale === 'ru' ? 'Определить погоду по GPS' : locale === 'en' ? 'Get weather for my location' : 'Mening joylashuvimdagi ob-havo'}
-                  className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-black flex items-center gap-1 transition-all ${
-                    locationStatus === 'granted'
-                      ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300 hover:bg-blue-200'
-                      : 'bg-orange-100 text-accentOrange dark:bg-orange-950/50 hover:bg-orange-200 animate-pulse'
-                  }`}
-                >
-                  <NavIcon className="w-2.5 h-2.5 fill-current" />
-                  {locationStatus === 'granted' ? 'GPS' : (locale === 'ru' ? 'Мой GPS' : locale === 'en' ? 'My GPS' : 'Mening hududim')}
-                </button>
-              </div>
-              <button
-                type="button"
-                onClick={() => refreshData()}
-                title={locale === 'ru' ? 'Обновить погоду сейчас' : locale === 'en' ? 'Refresh weather now' : 'Ob-havoni hozir yangilash'}
-                className="text-[11px] text-textSecondary dark:text-darkTextSec hover:text-accentOrange flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
-              >
-                <Clock className="w-3 h-3 text-accentOrange" />
-                <span>{getUpdatedAgoLabel(weather?.lastUpdated)}</span>
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between mt-3">
+          {/* 3. Hero Focused Card: Live Gas Station Queues & Crowdsourced Status */}
+          <div className="bg-white dark:bg-darkCard p-5 rounded-card shadow-soft border border-yolBorder dark:border-darkBorder flex-1 flex flex-col min-h-0">
+            <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="text-4xl font-extrabold text-textPrimary dark:text-darkText tracking-tight">
-                  {weather ? `${weather.temperatureC > 0 ? '+' : ''}${weather.temperatureC}°C` : '+16°C'}
-                </div>
-                <p className="text-sm font-medium text-textSecondary dark:text-darkTextSec mt-1">
-                  {getLocalizedWeatherCondition(weather ? weather.conditionText : 'Clear sky', locale)}
+                <h2 className="font-extrabold text-base text-textPrimary dark:text-darkText leading-tight">
+                  Yaqiningizdagi Zapravkalar
+                </h2>
+                <p className="text-[11px] font-medium text-textSecondary dark:text-darkTextSec mt-0.5">
+                  Jonli navbat va holat — haydovchilar tasdig'i bilan
                 </p>
               </div>
-              <div className="w-16 h-16 rounded-full bg-orangeTint dark:bg-opacity-20 flex items-center justify-center text-accentOrange shadow-inner">
-                {weather?.weatherIcon === 'sun' ? <Sun className="w-8 h-8 text-amber-500" /> :
-                 weather?.weatherIcon === 'cloud-sun' ? <CloudSun className="w-8 h-8 text-amber-500" /> :
-                 weather?.weatherIcon === 'cloud' ? <Cloud className="w-8 h-8 text-slate-500" /> :
-                 weather?.weatherIcon === 'cloud-fog' ? <CloudFog className="w-8 h-8 text-slate-400" /> :
-                 weather?.weatherIcon === 'cloud-drizzle' ? <CloudDrizzle className="w-8 h-8 text-blue-400" /> :
-                 weather?.weatherIcon === 'cloud-rain' ? <CloudRain className="w-8 h-8 text-blue-500" /> :
-                 weather?.weatherIcon === 'snowflake' ? <Snowflake className="w-8 h-8 text-cyan-400" /> :
-                 weather?.weatherIcon === 'cloud-lightning' ? <CloudLightning className="w-8 h-8 text-amber-600" /> : 
-                 <Sun className="w-8 h-8 text-amber-500" />}
-              </div>
-            </div>
-
-            {airQuality && (
-              <div className="mt-4 pt-3 border-t border-yolBorder dark:border-darkBorder">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-textSecondary dark:text-darkTextSec">
-                    {t('weather.airQuality')}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-statusSuccessBg text-statusSuccess border border-[#C3E6D0]">
-                    {airQuality.aqiLevel === 'Good' ? t('weather.airGood') : airQuality.aqiLevel === 'Moderate' ? t('weather.airModerate') : t('weather.airUnhealthy')} (AQI {airQuality.aqi})
-                  </span>
-                </div>
-                <p className="text-xs text-textSecondary dark:text-darkTextSec mt-1.5 leading-relaxed">
-                  {getLocalizedAqiAdvice(airQuality.aqi, airQuality.advice, locale)}
-                </p>
-              </div>
-            )}
-
-            {weather && weather.forecast && (
-              <div className="grid grid-cols-5 gap-1.5 mt-4 pt-3 border-t border-yolBorder dark:border-darkBorder">
-                {weather.forecast.map((day) => (
-                  <div key={day.date} className="flex flex-col items-center bg-innerSoftArea dark:bg-gray-800 p-2 rounded-xl text-center">
-                    <span className="text-[10px] font-bold text-textSecondary dark:text-darkTextSec uppercase">
-                      {getLocalizedDayShort(day.dayName, locale)}
-                    </span>
-                    <span className="text-xs font-extrabold text-textPrimary dark:text-darkText my-1">
-                      {day.maxTempC}°
-                    </span>
-                    <span className="text-[9px] text-textSecondary dark:text-darkTextSec">
-                      {day.minTempC}°
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="mt-3 text-[10px] text-textSecondary dark:text-darkTextSec text-center">
-              {t('weather.sourceAttribution')}
-            </div>
-          </div>
-
-          {/* 4. Road Status Card ("Roads near you") */}
-          <div className="bg-white dark:bg-darkCard p-5 rounded-card shadow-soft border border-yolBorder dark:border-darkBorder flex-1 flex flex-col">
-            <div className="flex items-center justify-between">
-              <h2 className="font-bold text-lg text-textPrimary dark:text-darkText">
-                {t('roads.title')}
-              </h2>
-              <span className="text-xs font-bold px-2 py-1 rounded-full bg-orangeTint text-accentOrange">
-                {activeFilter === 'gas' ? sortedGasStations.length : filteredFeatures.length} {t('roads.summarySuffix')}
+              <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-orangeTint text-accentOrange shrink-0">
+                {sortedGasStations.filter(s => s.isOpen).length} ta ochiq
               </span>
             </div>
 
-            {/* Quick Category Filters */}
+            {/* Quick Fuel & Queue Sort Tabs */}
             <div className="flex items-center gap-1.5 mt-3 overflow-x-auto pb-1 no-scrollbar">
               <button
                 type="button"
-                onClick={() => setActiveFilter('all')}
+                onClick={() => {
+                  setGasFilter('metan');
+                  setActiveFilter('all');
+                  setIsGasLayerVisible(true);
+                }}
+                className={`px-2.5 py-1 rounded-full text-xs font-extrabold transition-all shrink-0 flex items-center gap-1 ${
+                  gasFilter === 'metan'
+                    ? 'bg-accentOrange text-white shadow-xs'
+                    : 'bg-orangeTint dark:bg-orange-950/40 text-accentOrange border border-orange-200 dark:border-orange-800'
+                }`}
+              >
+                <Fuel className="w-3 h-3" />
+                <span>Metan</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setGasFilter('propan');
+                  setActiveFilter('all');
+                  setIsGasLayerVisible(true);
+                }}
                 className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all shrink-0 ${
-                  activeFilter === 'all'
-                    ? 'bg-blackPill text-white shadow-xs'
+                  gasFilter === 'propan'
+                    ? 'bg-blackPill text-white'
+                    : 'bg-innerSoftArea dark:bg-gray-800 text-textSecondary dark:text-darkTextSec hover:bg-gray-200 dark:hover:bg-gray-700'
+                }`}
+              >
+                Propan
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setGasFilter('petrol');
+                  setActiveFilter('all');
+                  setIsGasLayerVisible(true);
+                }}
+                className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all shrink-0 ${
+                  gasFilter === 'petrol'
+                    ? 'bg-blackPill text-white'
+                    : 'bg-innerSoftArea dark:bg-gray-800 text-textSecondary dark:text-darkTextSec hover:bg-gray-200 dark:hover:bg-gray-700'
+                }`}
+              >
+                Benzin
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setGasFilter('all');
+                  setActiveFilter('low_queue');
+                  setIsGasLayerVisible(true);
+                }}
+                className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all shrink-0 ${
+                  activeFilter === 'low_queue'
+                    ? 'bg-blackPill text-white'
+                    : 'bg-innerSoftArea dark:bg-gray-800 text-textSecondary dark:text-darkTextSec hover:bg-gray-200 dark:hover:bg-gray-700'
+                }`}
+              >
+                Bo'shroq
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setGasFilter('all');
+                  setActiveFilter('all');
+                  setIsGasLayerVisible(true);
+                }}
+                className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all shrink-0 ${
+                  gasFilter === 'all' && activeFilter !== 'low_queue'
+                    ? 'bg-blackPill text-white'
                     : 'bg-innerSoftArea dark:bg-gray-800 text-textSecondary dark:text-darkTextSec hover:bg-gray-200 dark:hover:bg-gray-700'
                 }`}
               >
                 Barchasi
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveFilter('gas');
-                  setIsGasLayerVisible(true);
-                }}
-                className={`px-2.5 py-1 rounded-full text-xs font-black transition-all shrink-0 flex items-center gap-1 ${
-                  activeFilter === 'gas'
-                    ? 'bg-accentOrange text-white shadow-orange-500/30 shadow-md ring-1 ring-accentOrange'
-                    : 'bg-orangeTint dark:bg-orange-950/40 text-accentOrange border border-orange-200 dark:border-orange-800'
-                }`}
-              >
-                <Fuel className="w-3 h-3" />
-                <span>⛽ Metan/Propan ({gasStations.length})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveFilter('traffic')}
-                className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all shrink-0 ${
-                  activeFilter === 'traffic'
-                    ? 'bg-blackPill text-white'
-                    : 'bg-innerSoftArea dark:bg-gray-800 text-textSecondary dark:text-darkTextSec hover:bg-gray-200 dark:hover:bg-gray-700'
-                }`}
-              >
-                Tirbandlik
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveFilter('accidents')}
-                className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all shrink-0 ${
-                  activeFilter === 'accidents'
-                    ? 'bg-blackPill text-white'
-                    : 'bg-innerSoftArea dark:bg-gray-800 text-textSecondary dark:text-darkTextSec hover:bg-gray-200 dark:hover:bg-gray-700'
-                }`}
-              >
-                Avariya
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveFilter('roadwork')}
-                className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all shrink-0 ${
-                  activeFilter === 'roadwork'
-                    ? 'bg-blackPill text-white'
-                    : 'bg-innerSoftArea dark:bg-gray-800 text-textSecondary dark:text-darkTextSec hover:bg-gray-200 dark:hover:bg-gray-700'
-                }`}
-              >
-                Ta'mirlash
-              </button>
             </div>
 
-            <div className="flex flex-col gap-3 mt-3 overflow-y-auto max-h-[360px] pr-1">
-              {activeFilter === 'gas' ? (
-                sortedGasStations.length === 0 ? (
-                  <div className="text-center py-8 text-xs text-textSecondary">
-                    Hozirda hududda gaz zapravkalar topilmadi.
-                  </div>
-                ) : (
-                  sortedGasStations.map((station) => (
+            <div className="flex flex-col gap-3 mt-3 overflow-y-auto flex-1 pr-1">
+              {sortedGasStations.length === 0 ? (
+                <div className="text-center py-8 text-xs text-textSecondary">
+                  Tanlangan yoqilg'i turi bo'yicha yaqin shoxobchalar topilmadi.
+                </div>
+              ) : (
+                sortedGasStations.map((station) => {
+                  const isMetan = station.fuels.includes('metan') && Boolean((station.pressureBar && station.pressureBar > 0) || station.prices?.metan || station.pricePerUnit?.metan);
+                  const isOperator = station.dataSource === 'operator';
+                  const waitMins = station.estimatedWaitMinutes || station.waitMinutesEstimated || Math.max(2, Math.round((station.queueCarsCount || 0) * 1.5));
+                  const pressureVal = station.pressureBar ?? 0;
+                  const pressureLabel = pressureVal >= 190 ? "Bosim: A'lo" : pressureVal >= 170 ? "Bosim: O'rtacha" : "Bosim: Past";
+                  const updatedAgo = station.lastReportedMinutesAgo === 0 ? 'Hozirgina' : `${station.lastReportedMinutesAgo || 3} daq oldin`;
+
+                  return (
                     <div 
                       key={station.id}
-                      className="p-3.5 rounded-2xl bg-innerSoftArea dark:bg-gray-800 hover:bg-orangeTint/20 transition-colors border border-yolBorder dark:border-gray-700 flex flex-col gap-2"
+                      onClick={() => {
+                        setIsGasLayerVisible(true);
+                        setFocusedLocation({ lat: station.latitude, lon: station.longitude });
+                        setSelectedGasStation(station);
+                      }}
+                      className="p-3.5 rounded-2xl bg-innerSoftArea dark:bg-gray-800 hover:bg-orangeTint/25 transition-colors border border-yolBorder dark:border-gray-700 flex flex-col gap-2 cursor-pointer"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
                           <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
                             !station.isOpen
-                              ? 'bg-innerSoftArea text-textSecondary dark:bg-gray-700'
-                              : 'bg-orangeTint text-accentOrange dark:bg-orange-950 dark:text-accentOrange'
+                              ? 'bg-gray-200 text-textSecondary dark:bg-gray-700'
+                              : 'bg-orangeTint text-accentOrange dark:bg-orange-950'
                           }`}>
                             <Fuel className="w-4 h-4" />
                           </div>
-                          <div>
-                            <div className="flex items-center gap-1.5">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.2 bg-white dark:bg-gray-700 text-textPrimary dark:text-darkText rounded">
                                 {station.brand}
                               </span>
-                              <span className={`text-[10px] font-bold ${station.isOpen ? 'text-blackPill dark:text-white font-extrabold' : 'text-accentOrange'}`}>
+                              <span className={`text-[10px] font-extrabold ${station.isOpen ? 'text-blackPill dark:text-white' : 'text-accentOrange'}`}>
                                 {station.isOpen ? "Ochiq" : "Yopiq"}
                               </span>
+                              {isMetan && station.isOpen && (
+                                <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-blackPill text-white">
+                                  {pressureLabel}
+                                </span>
+                              )}
                             </div>
-                            <h3 className="text-sm font-bold text-textPrimary dark:text-darkText leading-tight mt-0.5">
+                            <h3 className="text-sm font-bold text-textPrimary dark:text-darkText leading-tight mt-0.5 truncate">
                               {station.name}
                             </h3>
                           </div>
                         </div>
 
-                        {/* Pressure Badge */}
+                        {/* Queue Wait Badge */}
                         <div className="text-right shrink-0">
-                          <span className="text-xs font-black px-2 py-0.5 rounded-full inline-block bg-accentOrange text-white">
-                            {station.pressureBar ?? 0} Bar
+                          <span className={`text-xs font-black px-2 py-0.5 rounded-full inline-block ${
+                            !station.isOpen
+                              ? 'bg-gray-300 text-textSecondary dark:bg-gray-700'
+                              : station.queueCarsCount <= 4
+                              ? 'bg-blackPill text-white'
+                              : 'bg-accentOrange text-white'
+                          }`}>
+                            {!station.isOpen ? 'Yopiq' : `~${waitMins} daq`}
                           </span>
                           <div className="text-[10px] font-bold text-textSecondary dark:text-darkTextSec mt-0.5">
-                            {station.distanceKm ? `~${station.distanceKm.toFixed(1)} km` : ''}
+                            {station.distanceKm ? `${station.distanceKm.toFixed(1)} km` : ''}
                           </div>
                         </div>
                       </div>
 
                       {/* Queue & Price Row */}
-                      <div className="flex items-center justify-between text-xs font-medium text-textSecondary dark:text-darkTextSec pt-1 border-t border-gray-200 dark:border-gray-700">
+                      <div className="flex items-center justify-between text-xs font-medium text-textSecondary dark:text-darkTextSec pt-1.5 border-t border-gray-200 dark:border-gray-700">
                         <span className="flex items-center gap-1">
-                          <Car className="w-3.5 h-3.5 text-accentOrange" />
-                          <span>Navbat: <strong className="text-textPrimary dark:text-darkText">{station.queueCarsCount} ta</strong> (~{station.estimatedWaitMinutes || station.waitMinutesEstimated || 5} daq)</span>
+                          <Car className="w-3.5 h-3.5 text-accentOrange shrink-0" />
+                          <span>Navbat: <strong className="text-textPrimary dark:text-darkText">{station.queueCarsCount} ta</strong></span>
                         </span>
                         {(() => {
-                          const mPrice = (station.prices?.metan && station.prices.metan >= 5000) ? station.prices.metan : (station.pricePerUnit?.metan && station.pricePerUnit.metan >= 5000) ? station.pricePerUnit.metan : station.fuels.includes('metan') ? 5750 : null;
+                          const mPrice = isMetan ? ((station.prices?.metan && station.prices.metan >= 5000) ? station.prices.metan : (station.pricePerUnit?.metan && station.pricePerUnit.metan >= 5000) ? station.pricePerUnit.metan : 5750) : null;
                           const pPrice = (station.prices?.propan && station.prices.propan >= 7000) ? station.prices.propan : (station.pricePerUnit?.propan && station.pricePerUnit.propan >= 7000) ? station.pricePerUnit.propan : station.fuels.includes('propan') ? 9500 : null;
+                          const ai92 = station.prices?.ai92 || station.pricePerUnit?.ai92;
                           if (mPrice) {
-                            return (
-                              <span className="text-accentOrange font-bold">
-                                {mPrice.toLocaleString()} so'm/m³
-                              </span>
-                            );
+                            return <span className="text-accentOrange font-extrabold">{mPrice.toLocaleString()} so'm/m³</span>;
                           }
                           if (pPrice) {
-                            return (
-                              <span className="text-accentOrange font-bold">
-                                {pPrice.toLocaleString()} so'm/L
-                              </span>
-                            );
+                            return <span className="text-accentOrange font-extrabold">{pPrice.toLocaleString()} so'm/L</span>;
+                          }
+                          if (ai92) {
+                            return <span className="text-textPrimary dark:text-darkText font-bold">AI-92: {ai92.toLocaleString()} so'm</span>;
                           }
                           return null;
                         })()}
                       </div>
 
-                      {/* Action buttons */}
-                      <div className="flex items-center justify-end gap-2 pt-1">
+                      {/* Source Trust & Actions Row */}
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <span className="text-[10px] font-semibold text-textSecondary dark:text-darkTextSec flex items-center gap-1 truncate">
+                          <ShieldCheck className="w-3 h-3 text-accentOrange shrink-0" />
+                          <span className="truncate">
+                            {isOperator ? "Shoxobcha ma'muri ✓" : `${station.verifiedByDriversCount || 12} tasdiq`} • {updatedAgo}
+                          </span>
+                        </span>
                         <button
                           type="button"
-                          onClick={() => {
-                            setIsGasLayerVisible(true);
-                            setFocusedLocation({ lat: station.latitude, lon: station.longitude });
-                            setSelectedGasStation(station);
-                          }}
-                          className="px-2.5 py-1 rounded-full text-xs font-bold text-textPrimary dark:text-darkText hover:bg-gray-200 dark:hover:bg-gray-700"
-                        >
-                          Xaritada ko'rish
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.stopPropagation();
                             const sLat = originCoords ? originCoords.lat : userCoords.lat;
                             const sLon = originCoords ? originCoords.lon : userCoords.lon;
                             const sName = originCoords ? originCoords.name : 'Mening joylashuvim';
                             setDestinationCoords({ lat: station.latitude, lon: station.longitude, name: station.name });
                             requestRoute(station.latitude, station.longitude, 'car', station.name, sLat, sLon, sName);
                           }}
-                          className="px-3 py-1 rounded-full bg-blackPill hover:bg-blackPillHover text-white text-xs font-bold flex items-center gap-1 shadow-xs"
+                          className="px-3 py-1 rounded-full bg-blackPill hover:bg-blackPillHover text-white text-[11px] font-bold flex items-center gap-1 shadow-xs shrink-0"
                         >
                           <NavIcon className="w-3 h-3 fill-current text-accentOrange" />
                           <span>Yo'nalish</span>
                         </button>
                       </div>
                     </div>
-                  ))
-                )
-              ) : (
-                filteredFeatures.map((item) => (
-                  <div 
-                    key={item.id}
-                    className="p-3.5 rounded-2xl bg-innerSoftArea dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors border border-yolBorder dark:border-gray-700 flex flex-col gap-2"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                          item.featureType === 'accident'
-                            ? 'bg-orangeTint text-accentOrange'
-                            : item.featureType === 'traffic'
-                            ? 'bg-orangeTint/70 text-accentOrange'
-                            : 'bg-innerSoftArea text-textPrimary dark:bg-gray-700 dark:text-darkText'
-                        }`}>
-                          {item.featureType === 'accident' ? (
-                            <AlertTriangle className="w-4 h-4" />
-                          ) : item.featureType === 'traffic' ? (
-                            <Car className="w-4 h-4" />
-                          ) : (
-                            <Cone className="w-4 h-4" />
-                          )}
-                        </div>
-                        <div>
-                          <h3 className="text-sm font-bold text-textPrimary dark:text-darkText leading-tight">
-                            {item.title}
-                          </h3>
-                          <p className="text-xs text-textSecondary dark:text-darkTextSec line-clamp-1 mt-0.5">
-                            {item.description}
-                          </p>
-                        </div>
-                      </div>
-
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                        item.source === 'Live'
-                          ? 'bg-blackPill text-white border border-blackPill'
-                          : item.source === 'Official'
-                          ? 'bg-innerSoftArea dark:bg-gray-800 text-textPrimary dark:text-darkText border border-yolBorder dark:border-gray-700'
-                          : 'bg-orangeTint dark:bg-orange-950/40 text-accentOrange font-extrabold border border-orange-200 dark:border-orange-900/50'
-                      }`}>
-                        {item.source === 'Live' ? t('roads.sourceLive') : item.source === 'Official' ? t('roads.sourceOfficial') : t('roads.sourceCommunity')}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between pt-1 border-t border-gray-200 dark:border-gray-700 text-xs">
-                      <span className="text-textSecondary dark:text-darkTextSec">
-                        {t('roads.verifiedTimeAgo')} ~15m
-                      </span>
-                      <button 
-                        onClick={() => setFocusedLocation({ lat: item.latitude, lon: item.longitude })}
-                        className="text-accentOrange font-bold hover:underline flex items-center gap-1"
-                      >
-                        <span>{t('roads.findAnotherWay')}</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
 
-            <button
-              onClick={() => setIsListAlternative(true)}
-              className="mt-4 w-full py-3 rounded-full bg-innerSoftArea dark:bg-gray-800 text-textPrimary dark:text-darkText text-xs font-bold flex items-center justify-center gap-2 hover:bg-orangeTint hover:text-accentOrange transition-colors border border-yolBorder dark:border-gray-700"
-            >
-              <List className="w-4 h-4" />
-              <span>{t('map.listAlternative')}</span>
-            </button>
+            <div className="mt-3 pt-2 border-t border-yolBorder dark:border-darkBorder flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsFuelModalOpen(true)}
+                className="flex-1 py-2.5 rounded-full bg-blackPill hover:bg-blackPillHover text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <Fuel className="w-3.5 h-3.5 text-accentOrange" />
+                <span>Barcha narxlar</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsLegendOpen(true)}
+                className="py-2.5 px-3.5 rounded-full bg-innerSoftArea dark:bg-gray-800 text-textPrimary dark:text-darkText text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-orangeTint hover:text-accentOrange transition-colors border border-yolBorder dark:border-gray-700"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-accentOrange" />
+                <span>Manba?</span>
+              </button>
+            </div>
           </div>
         </>
       )}

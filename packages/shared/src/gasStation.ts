@@ -40,6 +40,8 @@ export interface GasStation {
   updatedAt?: string;
   communityVotes?: GasStationCommunityVotes;
   distanceKm?: number;
+  dataSource?: 'drivers' | 'operator';
+  lastReportedBy?: string;
 }
 
 export interface GasStationUpdatePayload {
@@ -49,6 +51,9 @@ export interface GasStationUpdatePayload {
   queueCarsCount?: number;
   voteType?: string;
   note?: string;
+  dataSource?: 'drivers' | 'operator';
+  reporterName?: string;
+  prices?: Partial<GasStationPrices>;
 }
 
 export interface ApproachingEmergencyAlert {

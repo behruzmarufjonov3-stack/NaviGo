@@ -524,10 +524,24 @@ class GasStationStore {
     if (payload.note) {
       station.statusNote = payload.note;
     }
+    if (payload.prices) {
+      station.pricePerUnit = { ...station.pricePerUnit, ...payload.prices };
+      station.prices = { ...(station.prices || station.pricePerUnit), ...payload.prices };
+    }
+    if (payload.dataSource) {
+      station.dataSource = payload.dataSource;
+    } else if (!station.dataSource) {
+      station.dataSource = 'drivers';
+    }
+    if (payload.reporterName) {
+      station.lastReportedBy = payload.reporterName;
+    } else {
+      station.lastReportedBy = payload.dataSource === 'operator' ? "Shoxobcha ma'muri" : "Haydovchilar tasdig'i";
+    }
 
     if (payload.voteType) {
       if (!station.communityVotes) {
-        station.communityVotes = { goodPressure: 28, lowQueue: 14, highQueue: 3, closed: 0 };
+        station.communityVotes = { goodPressure: 12, lowQueue: 8, highQueue: 2, closed: 0 };
       }
       if (payload.voteType === 'good_pressure') {
         station.communityVotes.goodPressure = (station.communityVotes.goodPressure || 0) + 1;
@@ -535,6 +549,11 @@ class GasStationStore {
         station.communityVotes.lowQueue = (station.communityVotes.lowQueue || 0) + 1;
       } else if (payload.voteType === 'high_queue') {
         station.communityVotes.highQueue = (station.communityVotes.highQueue || 0) + 1;
+      } else if (payload.voteType === 'closed') {
+        station.communityVotes.closed = (station.communityVotes.closed || 0) + 1;
+        station.isOpen = false;
+      } else if (payload.voteType === 'open') {
+        station.isOpen = true;
       }
     }
 
