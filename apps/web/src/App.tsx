@@ -1,5 +1,5 @@
 import React from 'react';
-import { AppProvider } from './context/AppContext';
+import { AppProvider, useApp } from './context/AppContext';
 import { Header } from './components/Header';
 import { LeftDock } from './components/LeftDock';
 import { LeftPanel } from './components/LeftPanel';
@@ -23,6 +23,7 @@ import { LegalModal } from './components/LegalModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 export const MainLayout: React.FC = () => {
+  const { user } = useApp();
   const [legalModalState, setLegalModalState] = React.useState<{ isOpen: boolean; tab: 'privacy' | 'terms' | 'steps' }>({
     isOpen: false,
     tab: 'privacy'
@@ -31,6 +32,12 @@ export const MainLayout: React.FC = () => {
   const handleOpenLegalModal = (tab: 'privacy' | 'terms' | 'steps' = 'privacy') => {
     setLegalModalState({ isOpen: true, tab });
   };
+
+  // Mandatory Auth Gate: block all app features until user logs in or signs up
+  if (!user) {
+    return <AuthModal isGate />;
+  }
+
   return (
     <div className="w-screen h-dvh overflow-hidden flex flex-col bg-outerBg dark:bg-darkOuter p-1.5 sm:p-4">
       {/* Outer App Panel Container with 32px radius (Part 4.1) */}

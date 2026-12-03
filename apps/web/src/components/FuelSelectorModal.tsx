@@ -32,7 +32,7 @@ export const FuelSelectorModal: React.FC = () => {
     t 
   } = useApp();
 
-  const [activeTab, setActiveTab] = useState<'metan' | 'petrol' | 'propan'>('petrol');
+  const [activeTab, setActiveTab] = useState<'metan' | 'petrol' | 'propan'>('metan');
   const [petrolGradeFilter, setPetrolGradeFilter] = useState<'all' | 'ai80' | 'ai92' | 'ai95' | 'ai98' | 'diesel'>('all');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState<string>(() => {
@@ -176,7 +176,7 @@ export const FuelSelectorModal: React.FC = () => {
         {/* Header */}
         <div className="flex items-center justify-between pb-2.5 sm:pb-3 border-b border-yolBorder dark:border-darkBorder shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md">
+            <div className="w-10 h-10 rounded-2xl bg-blackPill text-accentOrange flex items-center justify-center shadow-md">
               <Fuel className="w-5 h-5" />
             </div>
             <div>
@@ -184,8 +184,8 @@ export const FuelSelectorModal: React.FC = () => {
                 {locale === 'ru' ? 'АЗС и Газовые заправки' : locale === 'en' ? 'Fuel & Gas Stations' : "Yoqilg'i & Gaz Shoxobchalari"}
               </h2>
               <span className="text-[11px] text-textSecondary dark:text-darkTextSec flex items-center gap-1.5 mt-0.5 font-medium">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>Onlayn monitoring: Metan bosimi, Benzin navlari va amaldagi narxlar</span>
+                <span className="w-2 h-2 rounded-full bg-accentOrange animate-pulse"></span>
+                <span>Jonli navbatlar, haydovchilar tasdig'i va amaldagi narxlar</span>
               </span>
             </div>
           </div>
@@ -199,36 +199,36 @@ export const FuelSelectorModal: React.FC = () => {
         </div>
 
         {/* Live Daily Online Sync Bar with Verified External Sources */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2 my-2 rounded-xl bg-innerSoftArea dark:bg-gray-800/80 border border-yolBorder dark:border-gray-700 text-xs shrink-0">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 my-2 rounded-xl bg-innerSoftArea dark:bg-gray-800/80 border border-yolBorder dark:border-gray-700 text-xs shrink-0">
           <div className="flex flex-col gap-1 text-textSecondary dark:text-darkTextSec">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-accentOrange shrink-0" />
               <span>
                 Onlayn jonli yangilanish: <strong className="text-textPrimary dark:text-darkText">{lastSyncTime}</strong>
               </span>
             </div>
-            {/* Live official sources links requested by user */}
+            {/* Live official sources links */}
             <div className="flex flex-wrap items-center gap-2 text-[11px] pt-0.5">
               <span className="font-semibold text-textSecondary">Manbalar:</span>
               <a
                 href="https://www.goldenpages.uz/uz/benzin-cena/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:underline font-bold"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white dark:bg-darkCard text-textPrimary dark:text-darkText border border-yolBorder dark:border-gray-700 hover:border-accentOrange hover:text-accentOrange transition-colors font-bold"
                 title="Golden Pages orqali rasmiy benzin narxlari"
               >
                 <span>GoldenPages (Benzin)</span>
-                <ExternalLink className="w-3 h-3" />
+                <ExternalLink className="w-3 h-3 text-accentOrange" />
               </a>
               <a
                 href="https://texnosmart.uz/yoqilgi"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:underline font-bold"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white dark:bg-darkCard text-textPrimary dark:text-darkText border border-yolBorder dark:border-gray-700 hover:border-accentOrange hover:text-accentOrange transition-colors font-bold"
                 title="Texnosmart orqali rasmiy metan va propan narxlari"
               >
                 <span>Texnosmart (Metan & Propan)</span>
-                <ExternalLink className="w-3 h-3" />
+                <ExternalLink className="w-3 h-3 text-accentOrange" />
               </a>
             </div>
           </div>
@@ -237,23 +237,23 @@ export const FuelSelectorModal: React.FC = () => {
             type="button"
             onClick={handleLiveSync}
             disabled={isRefreshing}
-            className="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-white dark:bg-gray-700 border border-yolBorder dark:border-gray-600 text-textPrimary dark:text-darkText font-bold text-xs flex items-center gap-1.5 hover:border-emerald-500 spring-btn active:scale-95 disabled:opacity-50 shadow-xs"
+            className="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-white dark:bg-gray-700 border border-yolBorder dark:border-gray-600 text-textPrimary dark:text-darkText font-bold text-xs flex items-center gap-1.5 hover:border-accentOrange spring-btn active:scale-95 disabled:opacity-50 shadow-xs"
             title="Narxlarni Golden Pages va Texnosmart orqali onlayn yangilash"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-emerald-600 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-accentOrange ${isRefreshing ? 'animate-spin' : ''}`} />
             <span>{isRefreshing ? 'Yangilanmoqda...' : 'Onlayn yangilash'}</span>
           </button>
         </div>
 
         {/* Sync Status Banner */}
         {syncStatus && (
-          <div className="p-2 mb-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2 border border-emerald-200 dark:border-emerald-800 shrink-0">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <div className="p-2 mb-2 rounded-xl bg-orangeTint dark:bg-orange-950/60 text-accentOrange text-xs font-semibold flex items-center gap-2 border border-orange-200 dark:border-orange-800 shrink-0">
+            <CheckCircle2 className="w-4 h-4 text-accentOrange shrink-0" />
             <span>{syncStatus}</span>
           </div>
         )}
 
-        {/* 3 Main Choice Cards (Benzin, Metan, Propan) */}
+        {/* 3 Main Choice Cards (Benzin, Metan, Propan) — Unified 3-Color Brand Palette */}
         <div className="grid grid-cols-3 gap-2 sm:gap-3 my-1 shrink-0">
           {/* 1. BENZIN Card */}
           <button
@@ -261,23 +261,27 @@ export const FuelSelectorModal: React.FC = () => {
             onClick={() => handleActivateTab('petrol')}
             className={`p-3 sm:p-3.5 rounded-2xl border text-left transition-all spring-btn active:scale-95 flex flex-col justify-between ${
               activeTab === 'petrol'
-                ? 'bg-blue-50 dark:bg-blue-950/50 border-blue-500 ring-2 ring-blue-500/40 shadow-sm'
-                : 'bg-innerSoftArea dark:bg-gray-800 border-yolBorder dark:border-gray-700 hover:border-blue-400'
+                ? 'bg-orangeTint/50 dark:bg-orange-950/30 border-accentOrange ring-2 ring-accentOrange/30 shadow-sm'
+                : 'bg-innerSoftArea dark:bg-gray-800 border-yolBorder dark:border-gray-700 hover:border-accentOrange/60'
             }`}
           >
             <div>
               <div className="flex items-center justify-between">
-                <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs">
+                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shadow-xs transition-colors ${
+                  activeTab === 'petrol' ? 'bg-accentOrange text-white' : 'bg-blackPill text-white'
+                }`}>
                   <Fuel className="w-4 h-4" />
                 </div>
                 {activeTab === 'petrol' && (
-                  <span className="w-2 h-2 rounded-full bg-blue-600"></span>
+                  <span className="w-2 h-2 rounded-full bg-accentOrange"></span>
                 )}
               </div>
               <div className="font-black text-sm sm:text-base text-textPrimary dark:text-darkText mt-2">
                 Benzin (AQS)
               </div>
-              <div className="text-[11px] font-bold text-blue-700 dark:text-blue-400 flex items-center gap-1 mt-0.5">
+              <div className={`text-[11px] font-bold flex items-center gap-1 mt-0.5 ${
+                activeTab === 'petrol' ? 'text-accentOrange' : 'text-textSecondary dark:text-darkTextSec'
+              }`}>
                 <span>AI-80, 92, 95, 98, DT</span>
               </div>
             </div>
@@ -292,25 +296,29 @@ export const FuelSelectorModal: React.FC = () => {
             onClick={() => handleActivateTab('metan')}
             className={`p-3 sm:p-3.5 rounded-2xl border text-left transition-all spring-btn active:scale-95 flex flex-col justify-between ${
               activeTab === 'metan'
-                ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 ring-2 ring-emerald-500/40 shadow-sm'
-                : 'bg-innerSoftArea dark:bg-gray-800 border-yolBorder dark:border-gray-700 hover:border-emerald-400'
+                ? 'bg-orangeTint/50 dark:bg-orange-950/30 border-accentOrange ring-2 ring-accentOrange/30 shadow-sm'
+                : 'bg-innerSoftArea dark:bg-gray-800 border-yolBorder dark:border-gray-700 hover:border-accentOrange/60'
             }`}
           >
             <div>
               <div className="flex items-center justify-between">
-                <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shadow-xs transition-colors ${
+                  activeTab === 'metan' ? 'bg-accentOrange text-white' : 'bg-blackPill text-white'
+                }`}>
                   <Flame className="w-4 h-4" />
                 </div>
                 {activeTab === 'metan' && (
-                  <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
+                  <span className="w-2 h-2 rounded-full bg-accentOrange"></span>
                 )}
               </div>
               <div className="font-black text-sm sm:text-base text-textPrimary dark:text-darkText mt-2">
                 Metan (CNG)
               </div>
-              <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1 mt-0.5">
+              <div className={`text-[11px] font-bold flex items-center gap-1 mt-0.5 ${
+                activeTab === 'metan' ? 'text-accentOrange' : 'text-textSecondary dark:text-darkTextSec'
+              }`}>
                 <Gauge className="w-3.5 h-3.5 shrink-0" />
-                <span>200–225 Bar</span>
+                <span>Haydovchilar tasdig'i</span>
               </div>
             </div>
             <div className="text-[10px] text-textSecondary dark:text-darkTextSec mt-2 pt-1 border-t border-gray-200 dark:border-gray-700 font-medium">
@@ -324,23 +332,27 @@ export const FuelSelectorModal: React.FC = () => {
             onClick={() => handleActivateTab('propan')}
             className={`p-3 sm:p-3.5 rounded-2xl border text-left transition-all spring-btn active:scale-95 flex flex-col justify-between ${
               activeTab === 'propan'
-                ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-500 ring-2 ring-amber-500/40 shadow-sm'
-                : 'bg-innerSoftArea dark:bg-gray-800 border-yolBorder dark:border-gray-700 hover:border-amber-400'
+                ? 'bg-orangeTint/50 dark:bg-orange-950/30 border-accentOrange ring-2 ring-accentOrange/30 shadow-sm'
+                : 'bg-innerSoftArea dark:bg-gray-800 border-yolBorder dark:border-gray-700 hover:border-accentOrange/60'
             }`}
           >
             <div>
               <div className="flex items-center justify-between">
-                <div className="w-8 h-8 rounded-xl bg-amber-600 text-white flex items-center justify-center shadow-xs">
+                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shadow-xs transition-colors ${
+                  activeTab === 'propan' ? 'bg-accentOrange text-white' : 'bg-blackPill text-white'
+                }`}>
                   <Gauge className="w-4 h-4" />
                 </div>
                 {activeTab === 'propan' && (
-                  <span className="w-2 h-2 rounded-full bg-amber-600"></span>
+                  <span className="w-2 h-2 rounded-full bg-accentOrange"></span>
                 )}
               </div>
               <div className="font-black text-sm sm:text-base text-textPrimary dark:text-darkText mt-2">
                 Propan (LPG)
               </div>
-              <div className="text-[11px] font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1 mt-0.5">
+              <div className={`text-[11px] font-bold flex items-center gap-1 mt-0.5 ${
+                activeTab === 'propan' ? 'text-accentOrange' : 'text-textSecondary dark:text-darkTextSec'
+              }`}>
                 <span>Suyultirilgan gaz</span>
               </div>
             </div>
@@ -356,52 +368,52 @@ export const FuelSelectorModal: React.FC = () => {
             <div className="space-y-2">
               <div className="font-bold text-textPrimary dark:text-darkText flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
-                  <Fuel className="w-4 h-4 text-blue-600" />
+                  <Fuel className="w-4 h-4 text-accentOrange" />
                   <span>Amaldagi benzin narxlari (Golden Pages, 2026-yil):</span>
                 </span>
                 <a
                   href="https://www.goldenpages.uz/uz/benzin-cena/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[10px] text-blue-600 hover:underline font-semibold flex items-center gap-1"
+                  className="text-[10px] text-accentOrange hover:underline font-bold flex items-center gap-1"
                 >
                   <span>Batafsil jadval</span>
                   <ExternalLink className="w-2.5 h-2.5" />
                 </a>
               </div>
 
-              {/* Petrol Grades Grid */}
+              {/* Petrol Grades Grid — Strictly 3 Brand Colors */}
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-center">
-                <div className="p-1.5 rounded-xl bg-white dark:bg-gray-700 border border-slate-200 dark:border-gray-600">
-                  <span className="text-[10px] font-black text-blue-600 block">AI-80</span>
+                <div className="p-1.5 rounded-xl bg-white dark:bg-gray-700 border border-yolBorder dark:border-gray-600">
+                  <span className="text-[10px] font-black text-accentOrange block">AI-80</span>
                   <span className="text-xs font-bold text-textPrimary dark:text-darkText">
                     {liveRates.petrol?.ai80?.avg ? `${liveRates.petrol.ai80.avg.toLocaleString()} so'm` : "9,100 so'm"}
                   </span>
                   <span className="text-[9px] text-textSecondary block">UNG Petro</span>
                 </div>
-                <div className="p-1.5 rounded-xl bg-white dark:bg-gray-700 border border-slate-200 dark:border-gray-600">
-                  <span className="text-[10px] font-black text-emerald-600 block">AI-92</span>
+                <div className="p-1.5 rounded-xl bg-white dark:bg-gray-700 border border-yolBorder dark:border-gray-600">
+                  <span className="text-[10px] font-black text-accentOrange block">AI-92</span>
                   <span className="text-xs font-bold text-textPrimary dark:text-darkText">
                     11,900 – 16,400 so'm
                   </span>
                   <span className="text-[9px] text-textSecondary block">Ommabop / Import</span>
                 </div>
-                <div className="p-1.5 rounded-xl bg-white dark:bg-gray-700 border border-slate-200 dark:border-gray-600">
-                  <span className="text-[10px] font-black text-purple-600 block">AI-95</span>
+                <div className="p-1.5 rounded-xl bg-white dark:bg-gray-700 border border-yolBorder dark:border-gray-600">
+                  <span className="text-[10px] font-black text-accentOrange block">AI-95</span>
                   <span className="text-xs font-bold text-textPrimary dark:text-darkText">
                     19,500 – 21,000 so'm
                   </span>
                   <span className="text-[9px] text-textSecondary block">Yevro-5</span>
                 </div>
-                <div className="p-1.5 rounded-xl bg-white dark:bg-gray-700 border border-slate-200 dark:border-gray-600">
-                  <span className="text-[10px] font-black text-amber-600 block">AI-98 / 100</span>
+                <div className="p-1.5 rounded-xl bg-white dark:bg-gray-700 border border-yolBorder dark:border-gray-600">
+                  <span className="text-[10px] font-black text-accentOrange block">AI-98 / 100</span>
                   <span className="text-xs font-bold text-textPrimary dark:text-darkText">
                     24,500 – 28,000 so'm
                   </span>
                   <span className="text-[9px] text-textSecondary block">Premium / Lukoil</span>
                 </div>
-                <div className="p-1.5 rounded-xl bg-white dark:bg-gray-700 border border-slate-200 dark:border-gray-600 col-span-2 sm:col-span-1">
-                  <span className="text-[10px] font-black text-slate-600 dark:text-slate-300 block">Dizel (DT)</span>
+                <div className="p-1.5 rounded-xl bg-white dark:bg-gray-700 border border-yolBorder dark:border-gray-600 col-span-2 sm:col-span-1">
+                  <span className="text-[10px] font-black text-textPrimary dark:text-darkText block">Dizel (DT)</span>
                   <span className="text-xs font-bold text-textPrimary dark:text-darkText">
                     17,500 – 18,500 so'm
                   </span>
@@ -422,8 +434,8 @@ export const FuelSelectorModal: React.FC = () => {
                     onClick={() => setPetrolGradeFilter(grade)}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all shrink-0 ${
                       petrolGradeFilter === grade
-                        ? 'bg-blue-600 text-white shadow-xs'
-                        : 'bg-white dark:bg-gray-700 text-textSecondary hover:text-textPrimary border border-gray-200 dark:border-gray-600'
+                        ? 'bg-blackPill text-white shadow-xs'
+                        : 'bg-white dark:bg-gray-700 text-textSecondary hover:text-textPrimary border border-yolBorder dark:border-gray-600'
                     }`}
                   >
                     {grade === 'all' ? 'Barcha navlar' : grade.toUpperCase()}
@@ -437,40 +449,40 @@ export const FuelSelectorModal: React.FC = () => {
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white font-black text-[10px]">
+                  <span className="px-2 py-0.5 rounded-full bg-blackPill text-white font-black text-[10px]">
                     CNG
                   </span>
                   <span className="font-bold text-textPrimary dark:text-darkText">
-                    Metan gaz bosimi me'yorlari va narxlar (Texnosmart jonli):
+                    Metan holati (haydovchilar tasdig'i) va narxlar:
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono font-black text-emerald-600 dark:text-emerald-400 text-sm">
+                  <span className="font-mono font-black text-accentOrange text-sm">
                     5,700 – 5,800 so'm/m³
                   </span>
                   <a
                     href="https://texnosmart.uz/yoqilgi"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[10px] text-emerald-600 hover:underline font-semibold flex items-center gap-0.5"
+                    className="text-[10px] text-accentOrange hover:underline font-bold flex items-center gap-0.5"
                   >
                     <span>Texnosmart</span>
                     <ExternalLink className="w-2.5 h-2.5" />
                   </a>
                 </div>
               </div>
-              <div className="flex items-center gap-3 text-[11px] text-textSecondary dark:text-darkTextSec pt-1 border-t border-gray-200 dark:border-gray-700">
-                <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-bold">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                  200+ Bar (A'lo bosim)
+              <div className="flex flex-wrap items-center gap-3 text-[11px] text-textSecondary dark:text-darkTextSec pt-1 border-t border-gray-200 dark:border-gray-700">
+                <span className="flex items-center gap-1 text-textPrimary dark:text-darkText font-bold">
+                  <span className="w-2 h-2 rounded-full bg-blackPill dark:bg-white"></span>
+                  A'lo (200+ Bar)
                 </span>
-                <span className="flex items-center gap-1 text-amber-700 dark:text-amber-400 font-bold">
-                  <span className="w-2 h-2 rounded-full bg-amber-500"></span>
-                  180–199 Bar (O'rtacha)
+                <span className="flex items-center gap-1 text-accentOrange font-bold">
+                  <span className="w-2 h-2 rounded-full bg-accentOrange"></span>
+                  O'rtacha (170–199)
                 </span>
-                <span className="flex items-center gap-1 text-rose-700 dark:text-rose-400 font-bold">
-                  <span className="w-2 h-2 rounded-full bg-rose-500"></span>
-                  &lt;180 Bar (Past)
+                <span className="flex items-center gap-1 text-textSecondary font-bold">
+                  <span className="w-2 h-2 rounded-full bg-gray-400"></span>
+                  Past (&lt;170)
                 </span>
               </div>
             </div>
@@ -479,7 +491,7 @@ export const FuelSelectorModal: React.FC = () => {
           {activeTab === 'propan' && (
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded-full bg-amber-600 text-white font-black text-[10px]">
+                <span className="px-2 py-0.5 rounded-full bg-blackPill text-white font-black text-[10px]">
                   LPG
                 </span>
                 <span className="font-bold text-textPrimary dark:text-darkText">
@@ -490,14 +502,14 @@ export const FuelSelectorModal: React.FC = () => {
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="font-mono font-black text-amber-600 dark:text-amber-400 text-sm">
+                <span className="font-mono font-black text-accentOrange text-sm">
                   8,000 – 11,000 so'm/litr
                 </span>
                 <a
                   href="https://texnosmart.uz/yoqilgi"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[10px] text-amber-600 hover:underline font-semibold flex items-center gap-0.5"
+                  className="text-[10px] text-accentOrange hover:underline font-bold flex items-center gap-0.5"
                 >
                   <span>Texnosmart</span>
                   <ExternalLink className="w-2.5 h-2.5" />
@@ -515,9 +527,11 @@ export const FuelSelectorModal: React.FC = () => {
             </div>
           ) : (
             tabStations.map((station) => {
-              const hasMetan = station.fuels.includes('metan');
+              const hasMetan = station.fuels.includes('metan') && Boolean((station.pressureBar && station.pressureBar > 0) || station.prices?.metan || station.pricePerUnit?.metan);
               const hasPetrol = station.fuels.includes('petrol') || Boolean(station.pricePerUnit?.ai92);
               const hasPropan = station.fuels.includes('propan') || Boolean(station.pricePerUnit?.propan);
+              const pressureVal = station.pressureBar ?? 0;
+              const pressureTier = pressureVal >= 190 ? "Bosim: A'lo" : pressureVal >= 170 ? "Bosim: O'rtacha" : "Bosim: Past";
 
               return (
                 <div
@@ -525,7 +539,7 @@ export const FuelSelectorModal: React.FC = () => {
                   className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-gray-800 border border-yolBorder dark:border-gray-700 hover:border-accentOrange transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
                 >
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-black text-sm text-textPrimary dark:text-darkText truncate">
                         {station.name}
                       </span>
@@ -533,11 +547,11 @@ export const FuelSelectorModal: React.FC = () => {
                         {station.brand}
                       </span>
                       {station.isOpen ? (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 shrink-0">
+                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blackPill text-white shrink-0">
                           Ochiq
                         </span>
                       ) : (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 shrink-0">
+                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orangeTint text-accentOrange shrink-0">
                           Yopiq
                         </span>
                       )}
@@ -553,21 +567,21 @@ export const FuelSelectorModal: React.FC = () => {
                       )}
                     </div>
 
-                    {/* Telemetry pills */}
+                    {/* Telemetry pills — Strictly 3 Brand Colors */}
                     <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                      {hasMetan && station.pressureBar && (
+                      {hasMetan && pressureVal > 0 && (
                         <span className={`px-2 py-0.5 rounded-full text-[11px] font-black flex items-center gap-1 ${
-                          station.pressureBar >= 200
-                            ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
-                            : 'bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-800'
+                          pressureVal >= 190
+                            ? 'bg-blackPill text-white'
+                            : 'bg-orangeTint text-accentOrange border border-orange-200 dark:border-orange-800'
                         }`}>
-                          <Gauge className="w-3 h-3" />
-                          <span>{station.pressureBar} Bar</span>
+                          <Gauge className="w-3 h-3 text-accentOrange" />
+                          <span>{pressureTier}</span>
                         </span>
                       )}
 
                       {hasMetan && (station.pricePerUnit?.metan || station.prices?.metan) && (
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-orangeTint dark:bg-orange-950/60 text-accentOrange border border-orange-200 dark:border-orange-800">
                           Metan: {(station.pricePerUnit?.metan || station.prices?.metan || 5750).toLocaleString()} so'm/m³
                         </span>
                       )}
@@ -575,27 +589,27 @@ export const FuelSelectorModal: React.FC = () => {
                       {hasPetrol && station.pricePerUnit && (
                         <div className="flex flex-wrap items-center gap-1">
                           {station.pricePerUnit.ai80 && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-innerSoftArea dark:bg-gray-700 text-textPrimary dark:text-darkText border border-yolBorder dark:border-gray-600">
                               AI-80: {station.pricePerUnit.ai80.toLocaleString()} so'm
                             </span>
                           )}
                           {(station.pricePerUnit.ai92 || station.pricePerUnit.petrolAi92) && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-innerSoftArea dark:bg-gray-700 text-textPrimary dark:text-darkText border border-yolBorder dark:border-gray-600">
                               AI-92: {(station.pricePerUnit.ai92 || station.pricePerUnit.petrolAi92 || 11900).toLocaleString()} so'm
                             </span>
                           )}
                           {station.pricePerUnit.ai95 && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-innerSoftArea dark:bg-gray-700 text-textPrimary dark:text-darkText border border-yolBorder dark:border-gray-600">
                               AI-95: {station.pricePerUnit.ai95.toLocaleString()} so'm
                             </span>
                           )}
                           {station.pricePerUnit.ai98 && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-innerSoftArea dark:bg-gray-700 text-textPrimary dark:text-darkText border border-yolBorder dark:border-gray-600">
                               AI-98: {station.pricePerUnit.ai98.toLocaleString()} so'm
                             </span>
                           )}
                           {station.pricePerUnit.diesel && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-innerSoftArea dark:bg-gray-700 text-textPrimary dark:text-darkText border border-yolBorder dark:border-gray-600">
                               Dizel: {station.pricePerUnit.diesel.toLocaleString()} so'm
                             </span>
                           )}
@@ -603,14 +617,14 @@ export const FuelSelectorModal: React.FC = () => {
                       )}
 
                       {hasPropan && (station.pricePerUnit?.propan || station.prices?.propan) && (
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-orangeTint dark:bg-orange-950/60 text-accentOrange border border-orange-200 dark:border-orange-800">
                           Propan: {(station.pricePerUnit?.propan || station.prices?.propan || 9500).toLocaleString()} so'm
                         </span>
                       )}
 
                       <span className="text-[11px] text-textSecondary flex items-center gap-1 ml-1 font-medium">
-                        <Clock className="w-3 h-3" />
-                        <span>{station.waitMinutesEstimated} min navbat</span>
+                        <Clock className="w-3 h-3 text-accentOrange" />
+                        <span>~{station.waitMinutesEstimated} min navbat</span>
                       </span>
                     </div>
 
