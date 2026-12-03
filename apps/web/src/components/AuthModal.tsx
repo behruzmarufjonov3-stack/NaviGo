@@ -84,15 +84,124 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isGate = false }) => {
     <div
       className={
         isGate
-          ? 'min-h-dvh w-screen flex flex-col items-center justify-center p-4 bg-outerBg dark:bg-darkOuter animate-fade-in overflow-y-auto'
-          : 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in'
+          ? 'relative min-h-dvh w-screen flex flex-col items-center justify-center p-3 sm:p-6 bg-[#ECE9EF] dark:bg-[#0E0C10] animate-fade-in overflow-y-auto overflow-x-hidden'
+          : 'fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-sm animate-fade-in'
       }
     >
+      {/* Frosted-Glass Blurred City Roads & Navigation Background (General City Mobility Theme) */}
+      {isGate && (
+        <div className="fixed inset-0 pointer-events-none overflow-hidden select-none" aria-hidden="true">
+          <svg
+            viewBox="0 0 1600 900"
+            preserveAspectRatio="xMidYMid slice"
+            className="w-full h-full scale-105 blur-[3.5px] opacity-90 dark:opacity-55"
+          >
+            <defs>
+              <radialGradient id="cityGlow" cx="50%" cy="50%" r="60%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#DDD9E3" stopOpacity="0.9" />
+              </radialGradient>
+              <filter id="routeGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            {/* Base Architectural Map Terrain */}
+            <rect width="1600" height="900" fill="url(#cityGlow)" />
+
+            {/* Subtle Urban Blocks & Parks */}
+            <g fill="#E1DDE7" opacity="0.65">
+              <rect x="90" y="70" width="210" height="120" rx="18" />
+              <rect x="340" y="95" width="160" height="100" rx="14" />
+              <rect x="1080" y="80" width="240" height="130" rx="20" />
+              <rect x="1350" y="250" width="190" height="150" rx="18" />
+              <rect x="120" y="640" width="250" height="160" rx="22" />
+              <rect x="1150" y="620" width="270" height="170" rx="22" />
+              <rect x="440" y="690" width="190" height="120" rx="16" />
+              <rect x="950" y="710" width="160" height="110" rx="16" />
+            </g>
+
+            {/* Secondary City Street Grid */}
+            <g stroke="#CFCAD6" strokeWidth="4" fill="none" strokeLinecap="round">
+              <path d="M0 160 L1600 185" />
+              <path d="M0 320 L1600 300" />
+              <path d="M0 590 L1600 620" />
+              <path d="M0 770 L1600 740" />
+              <path d="M230 0 L195 900" />
+              <path d="M480 0 L520 900" />
+              <path d="M1080 0 L1040 900" />
+              <path d="M1340 0 L1390 900" />
+              <path d="M80 0 L420 900" />
+              <path d="M1510 0 L1180 900" />
+            </g>
+
+            {/* Major City Ring Roads & Avenues */}
+            <g stroke="#B9B3C2" strokeWidth="14" fill="none" strokeLinecap="round">
+              <ellipse cx="800" cy="450" rx="580" ry="370" />
+              <ellipse cx="800" cy="450" rx="340" ry="220" />
+              <path d="M-40 270 Q 410 380, 800 450 T 1640 530" />
+              <path d="M180 940 Q 480 650, 800 450 T 1360 -40" />
+              <path d="M1260 940 Q 1030 670, 800 450 T 320 -40" />
+            </g>
+
+            {/* Inner Crisp White Road Centerlines */}
+            <g stroke="#F8F7FA" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.85">
+              <ellipse cx="800" cy="450" rx="580" ry="370" />
+              <ellipse cx="800" cy="450" rx="340" ry="220" />
+              <path d="M-40 270 Q 410 380, 800 450 T 1640 530" />
+              <path d="M180 940 Q 480 650, 800 450 T 1360 -40" />
+              <path d="M1260 940 Q 1030 670, 800 450 T 320 -40" />
+            </g>
+
+            {/* Glowing NaviGo Orange Live Navigation Route Lines */}
+            <g stroke="#E8593A" strokeWidth="7" fill="none" strokeLinecap="round" filter="url(#routeGlow)" opacity="0.88">
+              <path d="M-20 305 Q 320 355, 580 410" />
+              <path d="M1010 370 Q 1160 250, 1295 145" />
+              <path d="M235 795 Q 430 660, 610 540" />
+              <path d="M1010 535 Q 1190 660, 1360 760 T 1455 435" />
+            </g>
+
+            {/* Minimalist Charcoal & Orange City Navigation Waypoints (Clean, Not Fuel-Only) */}
+            <g>
+              {/* Top-left waypoint */}
+              <circle cx="310" cy="185" r="24" fill="#151218" opacity="0.85" />
+              <circle cx="310" cy="185" r="9" fill="#E8593A" />
+              {/* Top-right destination pin */}
+              <circle cx="1295" cy="145" r="26" fill="#151218" opacity="0.88" />
+              <circle cx="1295" cy="145" r="10" fill="#FFFFFF" />
+              <circle cx="1295" cy="145" r="5" fill="#E8593A" />
+              {/* Left mid waypoint */}
+              <circle cx="165" cy="480" r="20" fill="#151218" opacity="0.82" />
+              <circle cx="165" cy="480" r="7" fill="#E8593A" />
+              {/* Bottom-left origin pulse */}
+              <circle cx="235" cy="795" r="34" fill="#E8593A" opacity="0.22" />
+              <circle cx="235" cy="795" r="16" fill="#E8593A" />
+              <circle cx="235" cy="795" r="6" fill="#FFFFFF" />
+              {/* Right mid waypoint */}
+              <circle cx="1455" cy="435" r="24" fill="#151218" opacity="0.86" />
+              <circle cx="1455" cy="435" r="9" fill="#E8593A" />
+              {/* Bottom-right waypoint */}
+              <circle cx="1360" cy="760" r="22" fill="#151218" opacity="0.85" />
+              <circle cx="1360" cy="760" r="8" fill="#FFFFFF" />
+            </g>
+          </svg>
+
+          {/* Frosted Glass Depth Overlay */}
+          <div className="absolute inset-0 bg-white/30 dark:bg-black/55 backdrop-blur-[4px]" />
+        </div>
+      )}
+
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="auth-modal-title"
-        className="w-full max-w-md bg-white dark:bg-darkCard rounded-card shadow-float border border-yolBorder dark:border-darkBorder p-6 max-h-[92vh] overflow-y-auto"
+        className={`relative z-10 w-full max-w-md bg-white/95 dark:bg-darkCard/95 backdrop-blur-xl rounded-card shadow-2xl border border-white/80 dark:border-darkBorder p-4 sm:p-6 ${
+          isGate ? 'my-auto' : 'max-h-[92vh] overflow-y-auto'
+        }`}
       >
         {/* Top Bar for Full-Screen Auth Gate */}
         {isGate ? (
@@ -273,7 +382,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isGate = false }) => {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder={t('auth.fullNamePlaceholder')}
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-innerSoftArea dark:bg-gray-800 text-sm text-textPrimary dark:text-darkText border border-yolBorder dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-accentOrange"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-innerSoftArea dark:bg-gray-800 text-base sm:text-sm text-textPrimary dark:text-darkText border border-yolBorder dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-accentOrange"
                     />
                   </div>
                 </div>
@@ -291,7 +400,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isGate = false }) => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.uz"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-innerSoftArea dark:bg-gray-800 text-sm text-textPrimary dark:text-darkText border border-yolBorder dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-accentOrange"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-innerSoftArea dark:bg-gray-800 text-base sm:text-sm text-textPrimary dark:text-darkText border border-yolBorder dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-accentOrange"
                   />
                 </div>
               </div>
@@ -309,7 +418,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isGate = false }) => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-innerSoftArea dark:bg-gray-800 text-sm text-textPrimary dark:text-darkText border border-yolBorder dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-accentOrange"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-innerSoftArea dark:bg-gray-800 text-base sm:text-sm text-textPrimary dark:text-darkText border border-yolBorder dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-accentOrange"
                   />
                   <button
                     type="button"

@@ -833,10 +833,10 @@ export const LeftPanel: React.FC = () => {
           {/* Point B (Qayerga / Destination) */}
           <div className={`relative flex items-center rounded-2xl border transition-all ${
             activeInput === 'destination' && isSearchFocused
-              ? 'border-rose-500 ring-2 ring-rose-500/20 bg-white dark:bg-gray-800'
+              ? 'border-accentOrange ring-2 ring-accentOrange/20 bg-white dark:bg-gray-800'
               : 'border-yolBorder dark:border-gray-700 bg-innerSoftArea dark:bg-gray-800/80'
           }`}>
-            <span className="absolute left-3 w-4 h-4 rounded-md bg-rose-600 text-white font-black text-[10px] flex items-center justify-center shadow-xs">
+            <span className="absolute left-3 w-4 h-4 rounded-md bg-accentOrange text-white font-black text-[10px] flex items-center justify-center shadow-xs">
               B
             </span>
             <input
@@ -868,7 +868,7 @@ export const LeftPanel: React.FC = () => {
                 onClick={handleVoiceSearch}
                 title={t('topBar.voiceSearch')}
                 className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors ${
-                  isVoiceListening ? 'bg-red-500 text-white animate-pulse' : 'text-textSecondary hover:text-accentOrange'
+                  isVoiceListening ? 'bg-accentOrange text-white animate-pulse' : 'text-textSecondary hover:text-accentOrange'
                 }`}
               >
                 <Mic className="w-3.5 h-3.5" />
@@ -884,26 +884,6 @@ export const LeftPanel: React.FC = () => {
             {activeInput === 'origin' ? `A (${t('navigation.from')}):` : `B (${t('navigation.to')}):`}
           </span>
 
-          {/* ⛽ Metan & Propan Zapravkalar Live Quick Chip */}
-          <button
-            type="button"
-            onClick={() => {
-              const next = !isGasLayerVisible;
-              setIsGasLayerVisible(next);
-              setActiveFilter(next ? 'gas' : 'all');
-            }}
-            className={`px-2.5 py-1 rounded-full text-xs font-black whitespace-nowrap transition-all shadow-xs active:scale-95 flex items-center gap-1 shrink-0 ${
-              isGasLayerVisible || activeFilter === 'gas'
-                ? 'bg-accentOrange text-white shadow-orange-500/30 shadow-md ring-1 ring-accentOrange'
-                : 'bg-orangeTint dark:bg-orange-950/40 text-accentOrange border border-orange-200 dark:border-orange-800'
-            }`}
-          >
-            <Fuel className="w-3.5 h-3.5" />
-            <span>Metan/Propan</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-black/15 font-black">
-              {gasStations.length}
-            </span>
-          </button>
           {[
             POPULAR_SUGGESTIONS[0], // Amir Temur
             POPULAR_SUGGESTIONS[10], // Chust
@@ -1013,49 +993,6 @@ export const LeftPanel: React.FC = () => {
                 );
               })}
             </div>
-          </div>
-        )}
-
-        {/* Quick Fuel & Queue Filter Chips */}
-        {!activeRoute && (
-          <div ref={filterRef} className="relative flex items-center gap-1.5 pt-1 overflow-x-auto pb-1 no-scrollbar">
-            {[
-              { id: 'all', label: 'Barchasi' },
-              { id: 'metan', label: 'Metan' },
-              { id: 'propan', label: 'Propan' },
-              { id: 'petrol', label: 'Benzin' }
-            ].map((chip) => (
-              <button
-                key={chip.id}
-                type="button"
-                onClick={() => {
-                  setIsGasLayerVisible(true);
-                  setGasFilter(chip.id as 'all' | 'metan' | 'propan' | 'petrol');
-                  setActiveFilter('all');
-                }}
-                className={`px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all active:scale-95 ${
-                  gasFilter === chip.id && activeFilter !== 'low_queue'
-                    ? 'bg-blackPill text-white shadow-xs'
-                    : 'bg-innerSoftArea dark:bg-gray-800 text-textSecondary dark:text-darkTextSec hover:text-textPrimary'
-                }`}
-              >
-                {chip.label}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => {
-                setIsGasLayerVisible(true);
-                setActiveFilter(activeFilter === 'low_queue' ? 'all' : 'low_queue');
-              }}
-              className={`px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all active:scale-95 ${
-                activeFilter === 'low_queue'
-                  ? 'bg-accentOrange text-white shadow-xs'
-                  : 'bg-orangeTint/70 text-accentOrange hover:bg-orangeTint'
-              }`}
-            >
-              Bo'shroq (Kam navbat)
-            </button>
           </div>
         )}
       </div>
@@ -1419,6 +1356,66 @@ export const LeftPanel: React.FC = () => {
         </div>
       ) : (
         <>
+          {/* 2B. Compact 3-Color Live Weather & Temperature Strip */}
+          <div className="bg-white dark:bg-darkCard px-4 py-3 rounded-card shadow-soft border border-yolBorder dark:border-darkBorder shrink-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-10 h-10 rounded-2xl bg-orangeTint dark:bg-orange-950/50 flex items-center justify-center text-accentOrange shrink-0">
+                  {weather?.weatherIcon === 'sun' ? <Sun className="w-5 h-5" /> :
+                   weather?.weatherIcon === 'cloud-sun' ? <CloudSun className="w-5 h-5" /> :
+                   weather?.weatherIcon === 'cloud' ? <Cloud className="w-5 h-5" /> :
+                   weather?.weatherIcon === 'cloud-fog' ? <CloudFog className="w-5 h-5" /> :
+                   weather?.weatherIcon === 'cloud-drizzle' ? <CloudDrizzle className="w-5 h-5" /> :
+                   weather?.weatherIcon === 'cloud-rain' ? <CloudRain className="w-5 h-5" /> :
+                   weather?.weatherIcon === 'snowflake' ? <Snowflake className="w-5 h-5" /> :
+                   weather?.weatherIcon === 'cloud-lightning' ? <CloudLightning className="w-5 h-5" /> :
+                   <CloudSun className="w-5 h-5" />}
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xl font-black text-textPrimary dark:text-darkText leading-none">
+                      {weather ? `${weather.temperatureC > 0 ? '+' : ''}${weather.temperatureC}°C` : '+12°C'}
+                    </span>
+                    <span className="text-xs font-bold text-textSecondary dark:text-darkTextSec truncate">
+                      • {getLocalizedWeatherCondition(weather ? weather.conditionText : 'Clear sky', locale)}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 mt-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-textSecondary dark:text-darkTextSec truncate">
+                      {weather ? `${weather.city}` : 'Toshkent'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleGetGpsWeather}
+                      title="Mening joylashuvimdagi ob-havo"
+                      className="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-innerSoftArea dark:bg-gray-800 text-textPrimary dark:text-darkText hover:text-accentOrange flex items-center gap-0.5 transition-colors shrink-0"
+                    >
+                      <NavIcon className="w-2.5 h-2.5 text-accentOrange fill-current" />
+                      <span>{locationStatus === 'granted' ? 'GPS' : 'Joylashuv'}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-end gap-1 shrink-0">
+                {airQuality && (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blackPill text-white">
+                    AQI {airQuality.aqi}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => refreshData()}
+                  title="Ob-havoni yangilash"
+                  className="text-[10px] font-semibold text-textSecondary dark:text-darkTextSec hover:text-accentOrange flex items-center gap-1 transition-colors"
+                >
+                  <Clock className="w-3 h-3 text-accentOrange" />
+                  <span>{getUpdatedAgoLabel(weather?.lastUpdated)}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
           {/* 3. Hero Focused Card: Live Gas Station Queues & Crowdsourced Status */}
           <div className="bg-white dark:bg-darkCard p-5 rounded-card shadow-soft border border-yolBorder dark:border-darkBorder flex-1 flex flex-col min-h-0">
             <div className="flex items-start justify-between gap-2">

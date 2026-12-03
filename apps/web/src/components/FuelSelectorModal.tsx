@@ -253,13 +253,13 @@ export const FuelSelectorModal: React.FC = () => {
           </div>
         )}
 
-        {/* 3 Main Choice Cards (Benzin, Metan, Propan) — Unified 3-Color Brand Palette */}
-        <div className="grid grid-cols-3 gap-2 sm:gap-3 my-1 shrink-0">
+        {/* 3 Main Choice Cards (Benzin, Metan, Propan) — Unified 3-Color Brand Palette & Mobile-Friendly */}
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-3 my-1 shrink-0">
           {/* 1. BENZIN Card */}
           <button
             type="button"
             onClick={() => handleActivateTab('petrol')}
-            className={`p-3 sm:p-3.5 rounded-2xl border text-left transition-all spring-btn active:scale-95 flex flex-col justify-between ${
+            className={`p-2 sm:p-3.5 rounded-2xl border text-left transition-all spring-btn active:scale-95 flex flex-col justify-between ${
               activeTab === 'petrol'
                 ? 'bg-orangeTint/50 dark:bg-orange-950/30 border-accentOrange ring-2 ring-accentOrange/30 shadow-sm'
                 : 'bg-innerSoftArea dark:bg-gray-800 border-yolBorder dark:border-gray-700 hover:border-accentOrange/60'
@@ -267,26 +267,26 @@ export const FuelSelectorModal: React.FC = () => {
           >
             <div>
               <div className="flex items-center justify-between">
-                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shadow-xs transition-colors ${
+                <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center shadow-xs transition-colors ${
                   activeTab === 'petrol' ? 'bg-accentOrange text-white' : 'bg-blackPill text-white'
                 }`}>
-                  <Fuel className="w-4 h-4" />
+                  <Fuel className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </div>
                 {activeTab === 'petrol' && (
                   <span className="w-2 h-2 rounded-full bg-accentOrange"></span>
                 )}
               </div>
-              <div className="font-black text-sm sm:text-base text-textPrimary dark:text-darkText mt-2">
-                Benzin (AQS)
+              <div className="font-black text-xs sm:text-base text-textPrimary dark:text-darkText mt-1.5 sm:mt-2 leading-tight">
+                Benzin
               </div>
-              <div className={`text-[11px] font-bold flex items-center gap-1 mt-0.5 ${
+              <div className={`text-[10px] sm:text-[11px] font-bold flex items-center gap-1 mt-0.5 truncate ${
                 activeTab === 'petrol' ? 'text-accentOrange' : 'text-textSecondary dark:text-darkTextSec'
               }`}>
-                <span>AI-80, 92, 95, 98, DT</span>
+                <span className="truncate">AI-80, 92, 95</span>
               </div>
             </div>
-            <div className="text-[10px] text-textSecondary dark:text-darkTextSec mt-2 pt-1 border-t border-gray-200 dark:border-gray-700 font-medium">
-              11,900 – 19,500 so'm/L
+            <div className="text-[9px] sm:text-[10px] text-textSecondary dark:text-darkTextSec mt-1.5 sm:mt-2 pt-1 border-t border-gray-200 dark:border-gray-700 font-medium truncate">
+              11,900+ so'm
             </div>
           </button>
 
@@ -294,7 +294,7 @@ export const FuelSelectorModal: React.FC = () => {
           <button
             type="button"
             onClick={() => handleActivateTab('metan')}
-            className={`p-3 sm:p-3.5 rounded-2xl border text-left transition-all spring-btn active:scale-95 flex flex-col justify-between ${
+            className={`p-2 sm:p-3.5 rounded-2xl border text-left transition-all spring-btn active:scale-95 flex flex-col justify-between ${
               activeTab === 'metan'
                 ? 'bg-orangeTint/50 dark:bg-orange-950/30 border-accentOrange ring-2 ring-accentOrange/30 shadow-sm'
                 : 'bg-innerSoftArea dark:bg-gray-800 border-yolBorder dark:border-gray-700 hover:border-accentOrange/60'
@@ -302,27 +302,26 @@ export const FuelSelectorModal: React.FC = () => {
           >
             <div>
               <div className="flex items-center justify-between">
-                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shadow-xs transition-colors ${
+                <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center shadow-xs transition-colors ${
                   activeTab === 'metan' ? 'bg-accentOrange text-white' : 'bg-blackPill text-white'
                 }`}>
-                  <Flame className="w-4 h-4" />
+                  <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </div>
                 {activeTab === 'metan' && (
                   <span className="w-2 h-2 rounded-full bg-accentOrange"></span>
                 )}
               </div>
-              <div className="font-black text-sm sm:text-base text-textPrimary dark:text-darkText mt-2">
-                Metan (CNG)
+              <div className="font-black text-xs sm:text-base text-textPrimary dark:text-darkText mt-1.5 sm:mt-2 leading-tight">
+                Metan
               </div>
-              <div className={`text-[11px] font-bold flex items-center gap-1 mt-0.5 ${
+              <div className={`text-[10px] sm:text-[11px] font-bold flex items-center gap-1 mt-0.5 truncate ${
                 activeTab === 'metan' ? 'text-accentOrange' : 'text-textSecondary dark:text-darkTextSec'
               }`}>
-                <Gauge className="w-3.5 h-3.5 shrink-0" />
-                <span>Haydovchilar tasdig'i</span>
+                <span className="truncate">Jonli navbat</span>
               </div>
             </div>
-            <div className="text-[10px] text-textSecondary dark:text-darkTextSec mt-2 pt-1 border-t border-gray-200 dark:border-gray-700 font-medium">
-              5,700 – 5,800 so'm/m³
+            <div className="text-[9px] sm:text-[10px] text-textSecondary dark:text-darkTextSec mt-1.5 sm:mt-2 pt-1 border-t border-gray-200 dark:border-gray-700 font-medium truncate">
+              5,750 so'm/m³
             </div>
           </button>
 
@@ -330,7 +329,7 @@ export const FuelSelectorModal: React.FC = () => {
           <button
             type="button"
             onClick={() => handleActivateTab('propan')}
-            className={`p-3 sm:p-3.5 rounded-2xl border text-left transition-all spring-btn active:scale-95 flex flex-col justify-between ${
+            className={`p-2 sm:p-3.5 rounded-2xl border text-left transition-all spring-btn active:scale-95 flex flex-col justify-between ${
               activeTab === 'propan'
                 ? 'bg-orangeTint/50 dark:bg-orange-950/30 border-accentOrange ring-2 ring-accentOrange/30 shadow-sm'
                 : 'bg-innerSoftArea dark:bg-gray-800 border-yolBorder dark:border-gray-700 hover:border-accentOrange/60'
@@ -338,26 +337,26 @@ export const FuelSelectorModal: React.FC = () => {
           >
             <div>
               <div className="flex items-center justify-between">
-                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shadow-xs transition-colors ${
+                <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center shadow-xs transition-colors ${
                   activeTab === 'propan' ? 'bg-accentOrange text-white' : 'bg-blackPill text-white'
                 }`}>
-                  <Gauge className="w-4 h-4" />
+                  <Gauge className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </div>
                 {activeTab === 'propan' && (
                   <span className="w-2 h-2 rounded-full bg-accentOrange"></span>
                 )}
               </div>
-              <div className="font-black text-sm sm:text-base text-textPrimary dark:text-darkText mt-2">
-                Propan (LPG)
+              <div className="font-black text-xs sm:text-base text-textPrimary dark:text-darkText mt-1.5 sm:mt-2 leading-tight">
+                Propan
               </div>
-              <div className={`text-[11px] font-bold flex items-center gap-1 mt-0.5 ${
+              <div className={`text-[10px] sm:text-[11px] font-bold flex items-center gap-1 mt-0.5 truncate ${
                 activeTab === 'propan' ? 'text-accentOrange' : 'text-textSecondary dark:text-darkTextSec'
               }`}>
-                <span>Suyultirilgan gaz</span>
+                <span className="truncate">LPG gaz</span>
               </div>
             </div>
-            <div className="text-[10px] text-textSecondary dark:text-darkTextSec mt-2 pt-1 border-t border-gray-200 dark:border-gray-700 font-medium">
-              8,000 – 11,000 so'm/L
+            <div className="text-[9px] sm:text-[10px] text-textSecondary dark:text-darkTextSec mt-1.5 sm:mt-2 pt-1 border-t border-gray-200 dark:border-gray-700 font-medium truncate">
+              9,500 so'm/L
             </div>
           </button>
         </div>
