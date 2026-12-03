@@ -12,7 +12,8 @@ import {
   CloudSun,
   Search,
   X,
-  Play
+  Play,
+  Plus
 } from 'lucide-react';
 
 export const MobileBottomSheet: React.FC = () => {
@@ -37,6 +38,7 @@ export const MobileBottomSheet: React.FC = () => {
     setActiveTab, 
     setIsFuelModalOpen,
     setIsLegendOpen,
+    setIsReportingOpen,
     t 
   } = useApp();
 
@@ -108,23 +110,32 @@ export const MobileBottomSheet: React.FC = () => {
           </div>
         </div>
       ) : !isExpanded && (
-        <div className="mb-2 px-3 w-full flex items-center justify-center gap-2 pointer-events-auto">
+        <div className="mb-2 px-3 w-full flex items-center justify-center gap-1.5 pointer-events-auto">
           <button
             type="button"
             onClick={() => setIsFuelModalOpen(true)}
-            className="flex items-center gap-1.5 bg-accentOrange hover:bg-orange-600 text-white px-3.5 py-1.5 rounded-full shadow-md font-extrabold text-[11px] border border-white/40 whitespace-nowrap active:scale-95 transition-all"
+            className="flex items-center gap-1 bg-accentOrange hover:bg-orange-600 text-white px-3 py-1.5 rounded-full shadow-md font-extrabold text-[11px] border border-white/40 whitespace-nowrap active:scale-95 transition-all"
           >
             <Fuel className="w-3.5 h-3.5 text-white shrink-0" />
-            <span>Zapravkalar ({openStations.length})</span>
+            <span>Zapravka ({openStations.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsReportingOpen(true)}
+            className="flex items-center gap-1 bg-blackPill text-white px-3 py-1.5 rounded-full shadow-md font-bold text-[11px] border border-white/20 whitespace-nowrap active:scale-95 transition-all"
+          >
+            <Plus className="w-3.5 h-3.5 text-accentOrange stroke-[3] shrink-0" />
+            <span>Xabar berish</span>
           </button>
 
           <button
             type="button"
             onClick={() => setIsLegendOpen(true)}
-            className="flex items-center gap-1.5 bg-blackPill text-white px-3.5 py-1.5 rounded-full shadow-md font-bold text-[11px] border border-white/20 whitespace-nowrap active:scale-95 transition-all"
+            className="flex items-center gap-1 bg-white dark:bg-darkCard text-textPrimary dark:text-darkText px-2.5 py-1.5 rounded-full shadow-md font-bold text-[11px] border border-yolBorder dark:border-darkBorder whitespace-nowrap active:scale-95 transition-all"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-accentOrange shrink-0" />
-            <span>Manba?</span>
+            <span>Manba</span>
           </button>
         </div>
       )}

@@ -1274,6 +1274,63 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
             <Compass className="w-4 h-4 md:w-5 md:h-5 text-accentOrange" />
           </button>
 
+          {/* 1-Tap Road Hazard / Problem Quick Report Trigger */}
+          <div className="relative">
+            <button
+              onClick={() => setIsQuickHazardOpen(!isQuickHazardOpen)}
+              title={locale === 'ru' ? 'Быстрое сообщение о проблеме' : locale === 'en' ? 'Quick Road Report' : "Yo'ldagi muammo haqida tezkor xabar"}
+              className="w-9 h-9 md:w-11 md:h-11 rounded-xl md:rounded-2xl bg-accentOrange hover:bg-orange-600 text-white shadow-float border-2 border-white flex items-center justify-center transition-all active:scale-95"
+            >
+              <AlertTriangle className="w-4 h-4 md:w-5 md:h-5" />
+            </button>
+
+            {isQuickHazardOpen && (
+              <div className="absolute right-12 md:right-14 bottom-0 bg-white dark:bg-darkCard p-2.5 rounded-2xl shadow-2xl border border-yolBorder dark:border-darkBorder w-48 space-y-1.5 animate-fade-in z-30">
+                <div className="text-[10px] font-black uppercase tracking-wider text-textSecondary dark:text-darkTextSec px-1">
+                  {locale === 'ru' ? 'Сообщить о проблеме' : locale === 'en' ? 'Quick Report' : "Yo'l muammosini qo'shish"}
+                </div>
+                <button
+                  onClick={() => handleQuickHazardReport('traffic', 'Tirbandlik')}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-orangeTint text-xs font-bold text-textPrimary dark:text-darkText transition-colors"
+                >
+                  <Car className="w-4 h-4 text-accentOrange shrink-0" />
+                  <span>{locale === 'ru' ? 'Пробка' : locale === 'en' ? 'Traffic' : 'Tirbandlik'}</span>
+                </button>
+                <button
+                  onClick={() => handleQuickHazardReport('accident', 'YTH / Avariya')}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-orangeTint text-xs font-bold text-textPrimary dark:text-darkText transition-colors"
+                >
+                  <AlertTriangle className="w-4 h-4 text-accentOrange shrink-0" />
+                  <span>{locale === 'ru' ? 'ДТП' : locale === 'en' ? 'Accident' : 'YTH / Avariya'}</span>
+                </button>
+                <button
+                  onClick={() => handleQuickHazardReport('roadwork', "Yo'l ta'miri")}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-orangeTint text-xs font-bold text-textPrimary dark:text-darkText transition-colors"
+                >
+                  <Cone className="w-4 h-4 text-accentOrange shrink-0" />
+                  <span>{locale === 'ru' ? 'Ремонт дороги' : locale === 'en' ? 'Roadwork' : "Yo'l ta'miri"}</span>
+                </button>
+                <button
+                  onClick={() => handleQuickHazardReport('hazard', 'Radar / Kamera')}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-orangeTint text-xs font-bold text-textPrimary dark:text-darkText transition-colors"
+                >
+                  <Camera className="w-4 h-4 text-accentOrange shrink-0" />
+                  <span>{locale === 'ru' ? 'Камера' : locale === 'en' ? 'Speed Camera' : 'Radar / Kamera'}</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setIsQuickHazardOpen(false);
+                    setIsReportingOpen(true);
+                  }}
+                  className="w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 mt-1 rounded-xl bg-blackPill text-white text-[11px] font-extrabold transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5 text-accentOrange" />
+                  <span>Batafsil xabar yuborish</span>
+                </button>
+              </div>
+            )}
+          </div>
+
           {/* Mobile-only Recenter Button inside right stack so it is never hidden behind bottom sheet */}
           <button
             onClick={handleRecenter}
@@ -1518,7 +1575,7 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
         </div>
       )}
 
-      {/* 6. Bottom-Right Controls: Recenter FAB (Desktop) */}
+      {/* 6. Bottom-Right Controls: Recenter & Report Road Problem FAB (Desktop) */}
       <div className="hidden md:flex absolute bottom-6 right-6 z-10 items-center gap-3">
         <button
           onClick={handleRecenter}
@@ -1528,6 +1585,17 @@ export const MapContainer: React.FC<{ variant?: 'default' | 'bare' }> = ({ varia
         >
           <Navigation className="w-5 h-5 text-accentOrange" />
         </button>
+
+        {variant !== 'bare' && (
+          <button
+            onClick={() => setIsReportingOpen(true)}
+            aria-label={t('map.reportProblem')}
+            title={t('map.reportProblem')}
+            className="w-12 h-12 rounded-full bg-blackPill hover:bg-black text-white shadow-float border border-white/20 flex items-center justify-center transition-all hover:scale-105 active:scale-95 group"
+          >
+            <Plus className="w-6 h-6 text-accentOrange group-hover:scale-110 transition-transform stroke-[2.5]" />
+          </button>
+        )}
       </div>
 
       {/* 7. Selected District Weather Popover Card (Mode A Fix) */}
