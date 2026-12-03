@@ -1245,10 +1245,10 @@ export const LeftPanel: React.FC = () => {
             </div>
           )}
 
-          {/* Destination Weather & Air Quality Card (Only shown when searching/routing) */}
+          {/* Destination Weather & Air Quality Card (Unified 3 Brand Colors) */}
           {activeRoute.destinationWeather && (
-            <div className="bg-gradient-to-br from-white to-orange-50/50 dark:from-darkCard dark:to-gray-800 p-3.5 rounded-2xl border border-orange-200 dark:border-gray-700 shadow-xs">
-              <div className="flex items-center justify-between pb-2 mb-2 border-b border-orange-100 dark:border-gray-700">
+            <div className="bg-white dark:bg-darkCard p-3.5 rounded-2xl border border-yolBorder dark:border-gray-700 shadow-xs">
+              <div className="flex items-center justify-between pb-2 mb-2 border-b border-yolBorder dark:border-gray-700">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <CloudSun className="w-4 h-4 text-accentOrange shrink-0" />
                   <span className="text-[10px] font-black uppercase tracking-wider text-accentOrange truncate">
@@ -1269,7 +1269,7 @@ export const LeftPanel: React.FC = () => {
                   </span>
                 </div>
                 {activeRoute.destinationAirQuality && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-statusSuccessBg text-statusSuccess border border-green-200">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-blackPill text-white">
                     AQI {activeRoute.destinationAirQuality.aqi} ({activeRoute.destinationAirQuality.aqiLevel})
                   </span>
                 )}
@@ -1280,9 +1280,9 @@ export const LeftPanel: React.FC = () => {
                 </p>
               )}
               {activeRoute.destinationWeather.forecast && activeRoute.destinationWeather.forecast.length > 0 && (
-                <div className="grid grid-cols-5 gap-1 mt-2.5 pt-2 border-t border-orange-100 dark:border-gray-700">
+                <div className="grid grid-cols-5 gap-1 mt-2.5 pt-2 border-t border-yolBorder dark:border-gray-700">
                   {activeRoute.destinationWeather.forecast.map((day) => (
-                    <div key={day.date} className="flex flex-col items-center bg-white/80 dark:bg-gray-900/60 p-1.5 rounded-lg text-center border border-orange-100/60 dark:border-gray-700">
+                    <div key={day.date} className="flex flex-col items-center bg-innerSoftArea dark:bg-gray-800 p-1.5 rounded-lg text-center border border-yolBorder dark:border-gray-700">
                       <span className="text-[9px] font-bold text-textSecondary dark:text-darkTextSec uppercase">
                         {getLocalizedDayShort(day.dayName, locale)}
                       </span>
@@ -1301,17 +1301,17 @@ export const LeftPanel: React.FC = () => {
 
           {/* All Corridor Hazards & Traffic List along this entire path */}
           {activeRoute.routeIncidents && activeRoute.routeIncidents.length > 0 ? (
-            <div className="p-3.5 rounded-2xl bg-statusWarningBg/40 dark:bg-amber-950/20 border border-amber-300 dark:border-amber-700/50 space-y-2.5">
+            <div className="p-3.5 rounded-2xl bg-innerSoftArea dark:bg-gray-800/80 border border-yolBorder dark:border-gray-700 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-amber-950 dark:text-amber-200 flex items-center gap-1.5">
-                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                <span className="text-xs font-black text-textPrimary dark:text-darkText flex items-center gap-1.5">
+                  <AlertTriangle className="w-4 h-4 text-accentOrange shrink-0" />
                   {locale === 'ru' 
                     ? `Проблемы на маршруте (${activeRoute.routeIncidents.length} шт)` 
                     : locale === 'en' 
                     ? `Incidents Along Route (${activeRoute.routeIncidents.length})` 
                     : `Yo'nalishdagi muammolar (${activeRoute.routeIncidents.length} ta)`}
                 </span>
-                <span className="text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                <span className="text-[10px] font-bold text-accentOrange">
                   {locale === 'ru' ? 'Вся трасса' : locale === 'en' ? 'Entire Corridor' : 'Butun yo\'nalish bo\'ylab'}
                 </span>
               </div>
@@ -1320,10 +1320,10 @@ export const LeftPanel: React.FC = () => {
                   <div
                     key={inc.id}
                     onClick={() => setFocusedLocation({ lat: inc.latitude, lon: inc.longitude })}
-                    className="p-2.5 rounded-xl bg-white dark:bg-gray-800 border border-amber-200 dark:border-gray-700 hover:border-accentOrange cursor-pointer transition-all shadow-xs group"
+                    className="p-2.5 rounded-xl bg-white dark:bg-darkCard border border-yolBorder dark:border-gray-700 hover:border-accentOrange cursor-pointer transition-all shadow-xs group"
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-[10px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-300">
+                      <span className="text-[10px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider bg-orangeTint text-accentOrange">
                         {inc.featureType === 'traffic' ? 'Tirbandlik' : inc.featureType === 'roadwork' ? "Yo'l ta'miri" : inc.featureType === 'accident' ? 'Avariya' : inc.featureType === 'closure' ? 'Yopiq yo\'l' : 'Xavf'}
                       </span>
                       <span className="text-[10px] text-textSecondary group-hover:text-accentOrange font-extrabold transition-colors">
@@ -1343,77 +1343,87 @@ export const LeftPanel: React.FC = () => {
               </div>
             </div>
           ) : activeRoute.nearbyIncidentsCount && activeRoute.nearbyIncidentsCount > 0 ? (
-            <div className="p-3 rounded-xl bg-statusWarningBg text-statusWarning border border-amber-300 text-xs flex items-center gap-2 font-medium">
+            <div className="p-3 rounded-xl bg-orangeTint text-accentOrange border border-orange-200 text-xs flex items-center gap-2 font-medium">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>{getLocalizedWarning(activeRoute.warnings[0], locale) || t('navigation.routeHazards')}</span>
             </div>
           ) : (
-            <div className="p-3 rounded-xl bg-statusSuccessBg text-statusSuccess border border-green-200 text-xs flex items-center gap-2 font-medium">
-              <CheckCircle className="w-4 h-4 shrink-0" />
+            <div className="p-3 rounded-xl bg-innerSoftArea dark:bg-gray-800 text-textPrimary dark:text-darkText border border-yolBorder dark:border-gray-700 text-xs flex items-center gap-2 font-medium">
+              <CheckCircle className="w-4 h-4 text-accentOrange shrink-0" />
               <span>{t('navigation.noHazards')}</span>
             </div>
           )}
         </div>
       ) : (
         <>
-          {/* 2B. Compact 3-Color Live Weather & Temperature Strip */}
-          <div className="bg-white dark:bg-darkCard px-4 py-3 rounded-card shadow-soft border border-yolBorder dark:border-darkBorder shrink-0">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-10 h-10 rounded-2xl bg-orangeTint dark:bg-orange-950/50 flex items-center justify-center text-accentOrange shrink-0">
-                  {weather?.weatherIcon === 'sun' ? <Sun className="w-5 h-5" /> :
-                   weather?.weatherIcon === 'cloud-sun' ? <CloudSun className="w-5 h-5" /> :
-                   weather?.weatherIcon === 'cloud' ? <Cloud className="w-5 h-5" /> :
-                   weather?.weatherIcon === 'cloud-fog' ? <CloudFog className="w-5 h-5" /> :
-                   weather?.weatherIcon === 'cloud-drizzle' ? <CloudDrizzle className="w-5 h-5" /> :
-                   weather?.weatherIcon === 'cloud-rain' ? <CloudRain className="w-5 h-5" /> :
-                   weather?.weatherIcon === 'snowflake' ? <Snowflake className="w-5 h-5" /> :
-                   weather?.weatherIcon === 'cloud-lightning' ? <CloudLightning className="w-5 h-5" /> :
-                   <CloudSun className="w-5 h-5" />}
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xl font-black text-textPrimary dark:text-darkText leading-none">
-                      {weather ? `${weather.temperatureC > 0 ? '+' : ''}${weather.temperatureC}°C` : '+12°C'}
-                    </span>
-                    <span className="text-xs font-bold text-textSecondary dark:text-darkTextSec truncate">
-                      • {getLocalizedWeatherCondition(weather ? weather.conditionText : 'Clear sky', locale)}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 mt-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-textSecondary dark:text-darkTextSec truncate">
-                      {weather ? `${weather.city}` : 'Toshkent'}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleGetGpsWeather}
-                      title="Mening joylashuvimdagi ob-havo"
-                      className="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-innerSoftArea dark:bg-gray-800 text-textPrimary dark:text-darkText hover:text-accentOrange flex items-center gap-0.5 transition-colors shrink-0"
-                    >
-                      <NavIcon className="w-2.5 h-2.5 text-accentOrange fill-current" />
-                      <span>{locationStatus === 'granted' ? 'GPS' : 'Joylashuv'}</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-col items-end gap-1 shrink-0">
-                {airQuality && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blackPill text-white">
-                    AQI {airQuality.aqi}
-                  </span>
-                )}
+          {/* 2B. Home Page Full 3-Color Live Weather, AQI & 5-Day Forecast Card */}
+          <div className="bg-white dark:bg-darkCard p-4 rounded-card shadow-soft border border-yolBorder dark:border-darkBorder shrink-0">
+            <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-yolBorder dark:border-gray-700">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <CloudSun className="w-4 h-4 text-accentOrange shrink-0" />
+                <span className="text-[11px] font-black uppercase tracking-wider text-textPrimary dark:text-darkText truncate">
+                  {weather ? `${weather.city}, ${weather.country}` : 'Toshkent, O‘zbekiston'}
+                </span>
                 <button
                   type="button"
-                  onClick={() => refreshData()}
-                  title="Ob-havoni yangilash"
-                  className="text-[10px] font-semibold text-textSecondary dark:text-darkTextSec hover:text-accentOrange flex items-center gap-1 transition-colors"
+                  onClick={handleGetGpsWeather}
+                  title="Mening joylashuvimdagi ob-havo"
+                  className="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-innerSoftArea dark:bg-gray-800 text-textPrimary dark:text-darkText hover:text-accentOrange flex items-center gap-0.5 transition-colors shrink-0"
                 >
-                  <Clock className="w-3 h-3 text-accentOrange" />
-                  <span>{getUpdatedAgoLabel(weather?.lastUpdated)}</span>
+                  <NavIcon className="w-2.5 h-2.5 text-accentOrange fill-current" />
+                  <span>{locationStatus === 'granted' ? 'GPS' : 'Joylashuv'}</span>
                 </button>
               </div>
+              <button
+                type="button"
+                onClick={() => refreshData()}
+                title="Ob-havoni yangilash"
+                className="text-[10px] font-semibold text-textSecondary dark:text-darkTextSec hover:text-accentOrange flex items-center gap-1 shrink-0 transition-colors"
+              >
+                <Clock className="w-3 h-3 text-accentOrange" />
+                <span>{getUpdatedAgoLabel(weather?.lastUpdated)}</span>
+              </button>
             </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-baseline gap-2 min-w-0">
+                <span className="text-2xl font-black text-textPrimary dark:text-darkText leading-none">
+                  {weather ? `${weather.temperatureC > 0 ? '+' : ''}${weather.temperatureC}°C` : '+12°C'}
+                </span>
+                <span className="text-xs font-bold text-textSecondary dark:text-darkTextSec truncate">
+                  {getLocalizedWeatherCondition(weather ? weather.conditionText : 'Clear sky', locale)}
+                </span>
+              </div>
+              {airQuality && (
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blackPill text-white shrink-0">
+                  AQI {airQuality.aqi} ({airQuality.aqiLevel})
+                </span>
+              )}
+            </div>
+
+            {airQuality && (
+              <p className="text-[11px] text-textSecondary dark:text-darkTextSec mt-1.5 leading-snug">
+                {getLocalizedAqiAdvice(airQuality.aqi, airQuality.advice, locale)}
+              </p>
+            )}
+
+            {weather && weather.forecast && weather.forecast.length > 0 && (
+              <div className="grid grid-cols-5 gap-1.5 mt-2.5 pt-2.5 border-t border-yolBorder dark:border-gray-700">
+                {weather.forecast.map((day) => (
+                  <div key={day.date} className="flex flex-col items-center bg-innerSoftArea dark:bg-gray-800 p-1.5 rounded-xl text-center border border-yolBorder/60 dark:border-gray-700">
+                    <span className="text-[9px] font-bold text-textSecondary dark:text-darkTextSec uppercase">
+                      {getLocalizedDayShort(day.dayName, locale)}
+                    </span>
+                    <span className="text-xs font-extrabold text-textPrimary dark:text-darkText my-0.5">
+                      {day.maxTempC}°
+                    </span>
+                    <span className="text-[9px] text-textSecondary dark:text-darkTextSec">
+                      {day.minTempC}°
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* 3. Hero Focused Card: Live Gas Station Queues & Crowdsourced Status */}

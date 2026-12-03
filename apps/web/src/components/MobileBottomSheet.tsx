@@ -118,19 +118,38 @@ export const MobileBottomSheet: React.FC = () => {
         {/* Expanded Drawer Content — Mobile Search, Weather, Filters & Live Gas Stations */}
         {isExpanded && (
           <div className="px-4 py-2.5 max-h-[60vh] overflow-y-auto space-y-2.5 border-t border-yolBorder/60 dark:border-gray-800">
-            {/* Compact Mobile Weather & AQI Row */}
+            {/* Compact Mobile Weather, AQI & 5-Day Forecast Card */}
             {weather && (
-              <div className="px-3 py-2 rounded-2xl bg-innerSoftArea dark:bg-gray-800 border border-yolBorder dark:border-gray-700 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <CloudSun className="w-4 h-4 text-accentOrange shrink-0" />
-                  <span className="text-xs font-extrabold text-textPrimary dark:text-darkText truncate">
-                    {weather.city}: {weather.temperatureC > 0 ? '+' : ''}{weather.temperatureC}°C
-                  </span>
+              <div className="p-3 rounded-2xl bg-innerSoftArea dark:bg-gray-800 border border-yolBorder dark:border-gray-700 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <CloudSun className="w-4 h-4 text-accentOrange shrink-0" />
+                    <span className="text-xs font-extrabold text-textPrimary dark:text-darkText truncate">
+                      {weather.city}: {weather.temperatureC > 0 ? '+' : ''}{weather.temperatureC}°C
+                    </span>
+                  </div>
+                  {airQuality && (
+                    <span className="px-2 py-0.5 rounded-full bg-blackPill text-white text-[10px] font-extrabold shrink-0">
+                      AQI {airQuality.aqi}
+                    </span>
+                  )}
                 </div>
-                {airQuality && (
-                  <span className="px-2 py-0.5 rounded-full bg-blackPill text-white text-[10px] font-extrabold shrink-0">
-                    AQI {airQuality.aqi}
-                  </span>
+                {weather.forecast && weather.forecast.length > 0 && (
+                  <div className="grid grid-cols-5 gap-1 pt-1.5 border-t border-yolBorder dark:border-gray-700">
+                    {weather.forecast.map((day) => (
+                      <div key={day.date} className="flex flex-col items-center bg-white dark:bg-darkCard p-1 rounded-lg text-center border border-yolBorder/60 dark:border-gray-700">
+                        <span className="text-[9px] font-bold text-textSecondary uppercase">
+                          {day.dayName.slice(0, 3)}
+                        </span>
+                        <span className="text-[11px] font-extrabold text-textPrimary dark:text-darkText">
+                          {day.maxTempC}°
+                        </span>
+                        <span className="text-[9px] text-textSecondary">
+                          {day.minTempC}°
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
             )}

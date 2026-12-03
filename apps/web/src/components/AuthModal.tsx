@@ -8,6 +8,57 @@ interface AuthModalProps {
   isGate?: boolean;
 }
 
+interface RegisteredVaultEntry {
+  email: string;
+  name: string;
+  passwordHash: string;
+  createdAt: string;
+}
+
+const VAULT_KEY = 'navigo_registered_vault_v1';
+
+async function hashPasswordLocal(email: string, password: string): Promise<string> {
+  const input = `navigo_salt_v1::${email.trim().toLowerCase()}::${password}`;
+  try {
+    if (typeof window !== 'undefined' && window.crypto?.subtle) {
+      const enc = new TextEncoder().encode(input);
+      const buf = await window.crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+  } catch {
+    // fallback below
+  }
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return `fnv_${(h >>> 0).toString(16)}`;
+}
+
+function readRegisteredVault(): Record<string, RegisteredVaultEntry> {
+  try {
+    const raw = localStorage.getItem(VAULT_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveToRegisteredVault(entry: RegisteredVaultEntry) {
+  try {
+    const vault = readRegisteredVault();
+    vault[entry.email.toLowerCase()] = entry;
+    localStorage.setItem(VAULT_KEY, JSON.stringify(vault));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export const AuthModal: React.FC<AuthModalProps> = ({ isGate = false }) => {
   const { isAuthOpen, setIsAuthOpen, loginAs, user, logout, locale, setLocale, t } = useApp();
   const [isRegister, setIsRegister] = useState(false);
@@ -28,9 +79,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isGate = false }) => {
     setIsLoading(true);
 
     const cleanEmail = email.trim().toLowerCase();
+    const cleanName = name.trim() || cleanEmail.split('@')[0];
+    const localHash = await hashPasswordLocal(cleanEmail, password);
+    const vault = readRegisteredVault();
+    const vaultEntry = vault[cleanEmail];
+
     const endpoint = isRegister ? '/api/v1/auth/register' : '/api/v1/auth/login';
     const payload = isRegister
-      ? { email: cleanEmail, name: name.trim() || cleanEmail.split('@')[0], password }
+      ? { email: cleanEmail, name: cleanName, password }
       : { email: cleanEmail, password };
 
     try {
@@ -42,14 +98,80 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isGate = false }) => {
 
       const data = await res.json();
       if (res.ok) {
+        // Persist verified registered account in local cryptographic vault so Render restarts never lose it
+        saveToRegisteredVault({
+          email: cleanEmail,
+          name: data.user?.name || cleanName,
+          passwordHash: localHash,
+          createdAt: data.user?.createdAt || new Date().toISOString()
+        });
         localStorage.setItem('yol_last_email', cleanEmail);
         loginAs(data.user, data.token);
         setIsAuthOpen(false);
-      } else {
-        const msg = data.details?.[0]?.message || data.message || data.error || 'Kirishda xatolik yuz berdi';
-        setErrorMsg(msg);
+        return;
       }
-    } catch (err: any) {
+
+      // If Login failed because Render free container restarted & wiped ephemeral memory,
+      // check if this EXACT email + password was previously registered in this browser's vault!
+      const isUserNotFoundOnServer =
+        !isRegister &&
+        res.status === 401 &&
+        (String(data.error || '').toLowerCase().includes('topilmadi') ||
+          String(data.message || '').toLowerCase().includes("ro'yxatdan"));
+
+      if (isUserNotFoundOnServer && vaultEntry) {
+        if (vaultEntry.passwordHash !== localHash) {
+          setErrorMsg("Kiritilgan parol noto'g'ri. Iltimos, tekshirib qaytadan urinib ko'ring.");
+          return;
+        }
+        // Password verified against registered vault -> seamlessly restore on restarted backend!
+        try {
+          const restoreRes = await fetch('/api/v1/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: vaultEntry.email,
+              name: vaultEntry.name,
+              password
+            })
+          });
+          if (restoreRes.ok) {
+            const restoreData = await restoreRes.json();
+            localStorage.setItem('yol_last_email', cleanEmail);
+            loginAs(restoreData.user, restoreData.token);
+            setIsAuthOpen(false);
+            return;
+          }
+        } catch {
+          // Fall through to local verified login below
+        }
+      }
+
+      const msg = data.details?.[0]?.message || data.message || data.error || 'Kirishda xatolik yuz berdi';
+      setErrorMsg(msg);
+    } catch {
+      // Offline / Render cold-start fallback ONLY for verified vault entries (login) or new registrations
+      if (!isRegister && vaultEntry) {
+        if (vaultEntry.passwordHash === localHash) {
+          localStorage.setItem('yol_last_email', cleanEmail);
+          loginAs(
+            {
+              id: `usr-local-${cleanEmail.replace(/[^a-z0-9]/g, '').slice(0, 8)}`,
+              email: vaultEntry.email,
+              name: vaultEntry.name,
+              role: 'USER',
+              twoFactorEnabled: false,
+              createdAt: vaultEntry.createdAt
+            },
+            `local-verified-${Date.now()}`
+          );
+          setIsAuthOpen(false);
+          return;
+        } else {
+          setErrorMsg("Kiritilgan parol noto'g'ri. Iltimos, tekshirib qaytadan urinib ko'ring.");
+          return;
+        }
+      }
       setErrorMsg("Server bilan bog'lanib bo'lmadi. Qaytadan urinib ko'ring.");
     } finally {
       setIsLoading(false);
